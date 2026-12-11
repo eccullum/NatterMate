@@ -164,7 +164,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false};
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -253,8 +253,9 @@ function renderBoard(){
   $('#board').innerHTML=(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':'');
 }
 function renderPin(){
-  $('#pin').innerHTML='<p class="ph">Always on screen</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
-  $('#pin').hidden=!S.pin.buttons.length&&!editing;
+  const about=S.settings.aboutOn?'<button class="tile c-purple" data-act="about"><span class="sym">🪪</span><span class="lab">About me</span></button>':'';
+  $('#pin').innerHTML='<p class="ph">Always on screen</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+about+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
+  $('#pin').hidden=!S.pin.buttons.length&&!about&&!editing;
 }
 function renderTop(){
   const s=$('#said');s.classList.toggle('empty',!last);
@@ -374,6 +375,10 @@ function settingsDlg(){
      ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
      <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
      <div class="row"><button class="sb" data-d="test">Test voice</button></div></fieldset>
+    <fieldset><legend>About me card</legend>
+     <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
+     <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
+     <label class="f">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset>
     <fieldset><legend>Editing</legend><label class="ck"><input type="checkbox" id="s-lock" ${s.lock?'checked':''}> Lock editing: Edit must be held for a second to unlock</label></fieldset>
     <fieldset><legend>Backup and restore</legend>
      <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board is saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
@@ -389,8 +394,8 @@ function settingsDlg(){
       if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
       replaceAll(j,'Board restored')},
     reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
-   ()=>{$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
-  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked}}
+   ()=>{$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -414,6 +419,10 @@ const ACT={
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
     if(S.settings.speakOnTap||!S.settings.addToBar)speak(t);
     renderTop()},
+  about(a){
+    if(editing)return settingsDlg();
+    const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
+    const t=(S.settings.aboutText||'').trim();if(t){showText(t);speak(t)}},
   speakAll(){
     if(S.settings.addToBar){const t=bar.map(b=>b.say||b.label).join(' ');t?speak(t):toast('Tap some pictures first')}
     else last?speak(last.t):toast('Tap a picture first')},
