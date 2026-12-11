@@ -83,6 +83,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .ebar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:light-dark(#DCEDEC,#16302f)}
 .ebar .bk{flex-basis:100%;margin:0;font-weight:700;color:light-dark(#8a2c14,#ffb4a0)}
+.ptools{display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px}.editing .ptools{display:flex}
 .editing .ebar{display:flex}.ebar p{margin:0;flex:1 1 240px}
 .grp{margin-bottom:20px}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}
@@ -99,9 +100,9 @@ main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .tile .sym{font-size:calc(var(--bs)*.42);line-height:1;height:calc(var(--bs)*.5);display:grid;place-items:center}
 .tile img{display:block;width:calc(var(--bs)*.5);height:calc(var(--bs)*.5);object-fit:cover;border-radius:12px}
 .tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
-.tile .rm{position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:#b3261e;color:#fff;font-size:26px;line-height:30px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.tile .rm{position:absolute;top:-6px;right:-6px;width:34px;height:34px;border-radius:50%;background:#b3261e;color:#fff;font-size:26px;line-height:30px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
 .editing .tile .fold{display:none}
-.grid,.quick{overflow:visible}.editing .grid{padding-top:8px}.editing .quick{padding-top:14px}
+.grid,.quick{overflow:visible}.editing .grid{padding-top:8px}
 .pk h4{margin:6px 0 0;font-size:16px}.pk .sgs{display:flex;flex-wrap:wrap;gap:8px}.pk .sc{min-height:52px;font-size:16px}
 .tile.pressing{animation:holdring 1s linear forwards}
 @keyframes holdring{from{box-shadow:0 0 0 0 var(--acc)}to{box-shadow:0 0 0 7px var(--acc)}}
@@ -131,12 +132,15 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 /* quick row: always-on buttons along the top, never scrolls sideways */
 .quick{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:8px max(2vw,10px);background:var(--card);border-bottom:1px solid var(--line)}
 .quick .tile{min-height:calc(var(--bs)*.72);flex-direction:row;gap:10px;padding:6px 8px;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
-.editing .quick .tile{flex-direction:column;gap:2px;font-size:16px}
+@media(min-width:641px){.editing .quick .tile{gap:6px;font-size:15px}}
 .quick .tile .sym{font-size:calc(var(--bs)*.3);height:auto}.quick .tile img{width:calc(var(--bs)*.34);height:calc(var(--bs)*.34)}
 .quick .ph{display:none}
 /* side column: Edit, then the pages, stacked; scrolls up and down only */
 .side{display:flex;flex-direction:column;gap:8px;width:clamp(104px,15vw,170px);padding:10px 8px;overflow-y:auto;overflow-x:hidden;background:var(--card);border-left:1px solid var(--line)}
 .side .tool{justify-content:center;width:100%}
+.tool.holding .fill{transform:scaleX(1);transition:transform 1s linear}
+#setBtn .dot-due{display:none;position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#b3261e}#setBtn.due .dot-due{display:block}
+.editing #setBtn{display:none}
 .side .tabs{display:flex;flex-direction:column;gap:8px;overflow:visible}
 .side .tab{width:100%;min-height:58px;padding:6px 10px;border-radius:14px;white-space:normal;line-height:1.15;text-align:center;font-size:17px}
 @media(max-width:640px){.quick{gap:6px;padding:6px 8px}.quick .tile{flex-direction:column;gap:2px;min-height:70px;font-size:14px;padding:4px 2px}.quick .tile .sym{font-size:26px}.quick .tile img{width:30px;height:30px}
@@ -149,19 +153,21 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 .sc .e{font-size:30px;line-height:1}.sc img{width:38px;height:38px;object-fit:cover;border-radius:8px}
 .sc.learnt{border-color:var(--acc)}
 .sc.hit{box-shadow:0 0 0 4px var(--acc)}
-.editing .smart,.nosmart .smart{display:none}
+.nosmart .smart{display:none}
+.smart .eh{display:none;font-weight:700;color:var(--acc);padding-left:4px}.editing .smart .sc,.editing .smart .sh{display:none}.editing .smart .eh{display:block}
 @media(max-width:640px){.smart{gap:6px;padding:6px 8px;min-height:60px}.sc{min-height:46px;font-size:15px;padding:0 10px 0 8px;gap:6px;border-radius:12px}.sc .e{font-size:22px}.sc img{width:28px;height:28px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(min(var(--bs),118px),1fr));gap:8px}}
 </style>
 <div class="smart" id="smart" aria-label="Suggestions" aria-live="polite"></div>
 <div class="wrap">
 <main id="main">
-  <div class="ebar"><p><b>Editing.</b> Tap any button to change it, or use the + tiles. Yes, No and the other buttons along the top are edited the same way.</p><button class="sb" data-act="settings">Settings</button><button class="sb" data-act="editPage">Page settings</button><button class="sb pri" data-act="done">Done</button><p class="bk" id="bkWarn" hidden></p></div>
+  <div class="ptools"><button class="sb" data-act="editPage">Rename page</button><button class="sb" data-act="resetPage" id="resetBtn">Reset page to default</button><button class="sb dan" data-act="delPage">Delete page</button></div>
   <div id="board"></div>
   <p class="note" id="starterNote">Starter board: hold Edit for a second to change any word, picture, colour or page.</p>
 </main>
 <aside class="side" aria-label="Pages">
   <button class="tool" id="editBtn" aria-pressed="false"><span class="fill"></span><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span class="t">Edit</span></button>
+  <button class="tool" id="setBtn" data-hold="settings"><span class="fill"></span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="t">Settings</span><span class="dot-due" aria-hidden="true"></span></button>
   <div class="tabs" id="tabs" role="tablist" aria-orientation="vertical"></div>
 </aside>
 </div>
@@ -207,7 +213,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,holdMenu:true,useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (25): remove and add picker';
+const APP_VERSION='11 Dec 2026 (27): settings button and page tools';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
@@ -466,7 +472,7 @@ function suggest(k,person){
 let chips=[];
 function showChips(list){chips=list;renderSmart()}
 function renderSmart(){const el=$('#smart');if(!el)return;
-  el.innerHTML=chips.length?chips.map((c,i)=>{const im=safeImg(c.img);return`<button class="sc${c.learnt?' learnt':''}" data-act="smart" data-i="${i}"><span class="e">${im?`<img src="${im}" alt="">`:esc(c.sym)}</span>${esc(c.l)}</button>`}).join(''):'<span class="sh">Suggestions will appear here after a picture is tapped.</span>';
+  el.innerHTML='<span class="eh">Editing: tap a picture to change it, − to remove, + to add. Tap Save when finished.</span>'+(chips.length?chips.map((c,i)=>{const im=safeImg(c.img);return`<button class="sc${c.learnt?' learnt':''}" data-act="smart" data-i="${i}"><span class="e">${im?`<img src="${im}" alt="">`:esc(c.sym)}</span>${esc(c.l)}</button>`}).join(''):'<span class="sh">Suggestions will appear here after a picture is tapped.</span>');
 }
 function smartAfter(b,g){if(S.settings.smartOn===false)return;const k=norm(b.label||b.sym);learn(k);
   const pg=page(),person=pg.people&&g&&g.id!=='pin'?(b.label||''):'';showChips(suggest(k,person))}
@@ -545,10 +551,13 @@ function renderTop(){
 function render(){
   const st=S.settings,r=document.documentElement.style;
   r.setProperty('--bs',(SIZES[st.size]||136)+'px');r.setProperty('--ls',(LABELS[st.label]||19)+'px');
+  {const sm=$('#smart');if(editing&&!sm.dataset.h){sm.dataset.h=sm.offsetHeight;sm.style.height=sm.dataset.h+'px'}else if(!editing&&sm.dataset.h){delete sm.dataset.h;sm.style.height=''}}
   const c=document.body.classList;c.toggle('editing',editing);c.toggle('nosmart',st.smartOn===false);c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
   $('#editBtn').classList.toggle('on',editing);$('#editBtn').setAttribute('aria-pressed',editing);
   $('#starterNote').hidden=S.updated>0;
-  {const w=$('#bkWarn'),t=lastBk(),old=!t||Date.now()-t>14*864e5;w.hidden=!(old&&S.updated>0&&S.updated>t);w.textContent=(t?bkText()+' ':'This board has not been backed up. ')+'Settings, Download backup file keeps a copy safe.'}
+  {const t=lastBk(),old=!t||Date.now()-t>14*864e5,due=old&&S.updated>0&&S.updated>t,sb=$('#setBtn');sb.classList.toggle('due',due);sb.title=due?'Back up the board: Settings, Download backup file':''}
+  $('#editBtn .t').textContent=editing?'Save':'Edit';
+  {const has=!!starter().pages.find(x=>x.name===page().name);$('#resetBtn').hidden=!has}
   renderTabs();renderBoard();renderPin();renderTop();
 }
 
@@ -689,8 +698,8 @@ function editGroup(gid){
 }
 function editPage(isNew){
   const p=isNew?null:page();
-  openDlg(isNew?'New page':'Page settings',`<label class="f">Page name<input type="text" id="f-pn" placeholder="e.g. Garden"></label>`,
-   `${isNew?'':'<button class="sb dan" data-d="del">Delete page</button><button class="sb" data-d="l" aria-label="Move left">◀</button><button class="sb" data-d="r" aria-label="Move right">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
+  openDlg(isNew?'New page':'Rename page',`<label class="f">Page name<input type="text" id="f-pn" placeholder="e.g. Garden"></label>`,
+   `${isNew?'':'<button class="sb" data-d="l">▲ Move up</button><button class="sb" data-d="r">▼ Move down</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
    {save(){const n=val('f-pn').trim()||'New page';if(isNew){const np={id:uid(),name:n,groups:[{id:uid(),name:'Words',color:'white',buttons:[]}]};S.pages.push(np);cur=np.id;save(np.id)}else{p.name=n;save(p.id)}closeDlg();render()},
     l(){mv(-1)},r(){mv(1)},
     del(){if(S.pages.length<2){toast('The board needs at least one page');return}askDelete('page',`“${esc(p.name)}” and everything on it will be removed.`,()=>{
@@ -762,6 +771,25 @@ function quickMenu(gid,bid){
    ()=>{$('#q-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{b.img=await shrink(f);done('New photo saved')}catch(_){toast("That photo couldn't be opened")}}});
   function mv(d){const i=g.buttons.indexOf(b),j=i+d;if(j<0||j>=g.buttons.length){toast(d<0?"It's already first":"It's already last");return}[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
   main();
+}
+function keepRemoved(p,list){S.removed=list.map(([b,g])=>({b,gid:g.id,pid:p.id,at:Date.now()})).concat(S.removed||[]).slice(0,200)}
+function delPage(){
+  const p=page();if(S.pages.length<2){toast('The board needs at least one page');return}
+  const n=p.groups.reduce((a,g)=>a+g.buttons.length,0);
+  openDlg('Delete this page?',`<p style="margin:0"><b>${esc(p.name)}</b> will be deleted.</p><p style="margin:0">Its ${n} button${n===1?'':'s'} stay in memory, with their photos and recordings. You can put any of them back from <b>Add button</b> on any page.</p>`,
+   `<button class="sb" data-d="cancel">Keep it</button><span class="sp"></span><button class="sb pri" data-d="yes">Delete page</button>`,
+   {yes(){snapshot();keepRemoved(p,p.groups.flatMap(g=>g.buttons.map(b=>[b,g])));
+     S.pages=S.pages.filter(x=>x.id!==p.id);gone.add(p.id);
+     const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}};
+     S.pages.forEach(x=>x.groups.forEach(g=>g.buttons.forEach(b=>unlink(b,x.id))));S.pin.buttons.forEach(b=>unlink(b));
+     cur=S.pages[0].id;save(null);closeDlg();render();toast('Deleted '+p.name,restoreSnap)}});
+}
+function resetPage(){
+  const p=page(),def=starter().pages.find(x=>x.name===p.name);if(!def){toast('This page has no default to go back to');return}
+  openDlg('Reset this page?',`<p style="margin:0"><b>${esc(p.name)}</b> will go back to how it started.</p><p style="margin:0">Any buttons on it now stay in memory, with their photos and recordings. You can put any of them back from <b>Add button</b>.</p>`,
+   `<button class="sb" data-d="cancel">Keep it as it is</button><span class="sp"></span><button class="sb pri" data-d="yes">Reset page</button>`,
+   {yes(){snapshot();keepRemoved(p,p.groups.flatMap(g=>g.buttons.map(b=>[b,g])));p.groups=def.groups;if(def.people)p.people=true;
+     save(p.id);closeDlg();render();toast(p.name+' reset',restoreSnap)}});
 }
 function removeBtn(gid,bid){
   const p=page(),g=grp(gid),b=g&&g.buttons.find(x=>x.id===bid);if(!b)return;
@@ -888,12 +916,12 @@ const ACT={
   clear(){bar=[];renderTop()},
   settings:settingsDlg,
   done(){editing=false;render()},
-  editPage(){editPage(false)},addPage(){editPage(true)},
+  editPage(){editPage(false)},addPage(){editPage(true)},delPage(){delPage()},resetPage(){resetPage()},
   addGroup(){editGroup(null)},editGroup(a){editGroup(a.dataset.g)},
   addBtn(a){addPicker(a.dataset.g)},
   rmb(a){removeBtn(a.dataset.g,a.dataset.b)}
 };
-const runHold=el=>{if(el.dataset.hold==='person')addPerson(el.dataset.g);else if(el.dataset.hold==='group')addPeopleGroup()};
+const runHold=el=>{const h=el.dataset.hold;if(h==='person')addPerson(el.dataset.g);else if(h==='group')addPeopleGroup();else if(h==='settings')settingsDlg()};
 let hT=null,hEl=null,hDone=false;
 const hEnd=()=>{clearTimeout(hT);if(hEl)hEl.classList.remove('holding');hEl=null};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||!S.settings.lock)return;hDone=false;hEl=el;el.classList.add('holding');hT=setTimeout(()=>{hDone=true;const t=hEl;hEnd();if(t)runHold(t)},1000)});
@@ -910,7 +938,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preve
 document.addEventListener('click',e=>{
   if(tDone&&e.target.closest('.tile[data-act=tap]')){tDone=false;e.stopPropagation();return}
   const h=e.target.closest('[data-hold]');
-  if(h&&!dlg.contains(h)){if(!S.settings.lock)runHold(h);else if(!hDone)toast('Hold for a second to add');hDone=false;return}
+  if(h&&!dlg.contains(h)){if(!S.settings.lock)runHold(h);else if(!hDone)toast(h.dataset.hold==='settings'?'Hold Settings for a second to open it':'Hold for a second to add');hDone=false;return}
   const a=e.target.closest('[data-act]');if(a&&!dlg.contains(a)&&ACT[a.dataset.act])ACT[a.dataset.act](a)});
 $('#said').addEventListener('click',()=>ACT.speakAll());
 $('#strip').addEventListener('click',()=>ACT.speakAll());
@@ -922,7 +950,7 @@ eb.addEventListener('pointerdown',()=>{if(editing||!S.settings.lock)return;held=
 const endHold=()=>{clearTimeout(hold);eb.classList.remove('holding')};
 ['pointerup','pointerleave','pointercancel'].forEach(n=>eb.addEventListener(n,endHold));
 eb.addEventListener('contextmenu',e=>e.preventDefault());
-eb.addEventListener('click',()=>{if(held){held=false;return}if(editing){editing=false;render();return}if(S.settings.lock){toast('Hold Edit for a second to change the board');return}editing=true;render()});
+eb.addEventListener('click',()=>{if(held){held=false;return}if(editing){editing=false;render();toast('Saved');return}if(S.settings.lock){toast('Hold Edit for a second to change the board');return}editing=true;render()});
 
 /* ---------- sync to the person's Claude account ---------- */
 let col=null,chain=Promise.resolve(),sT,syncMsg='Saved on this device only. Download a backup file now and then.';
