@@ -233,22 +233,30 @@ if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
 let unlocked=false;const keep=[];
 function unlock(){if(unlocked||!synth)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
 ['touchend','pointerup','keydown'].forEach(n=>document.addEventListener(n,unlock,{capture:true,passive:true}));
-function devSpeak(t,st){
+function mkUtt(t,st,withVoice,log){
+  const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.volume=1;u.pitch=1;
+  const v=withVoice&&(voices.find(x=>x.voiceURI===st.voice)||voices.find(x=>x.lang==='en-GB')||voices.find(x=>/^en/.test(x.lang)));
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+  keep.push(u);if(keep.length>6)keep.shift();
+  u.onstart=()=>{u._ok=true;log&&log('Speaking with '+(v?v.name+' ('+v.lang+')':'the default voice')+'. If you hear nothing, check the silent switch and volume.')};
+  u.onend=()=>{const i=keep.indexOf(u);if(i>-1)keep.splice(i,1)};
+  u.onerror=e=>{u._err=e&&e.error||'unknown';log&&log('The phone reported a speech error: '+u._err+'.')};
+  return u;
+}
+function devSpeak(t,st,log){
   try{
     if(!voices.length)loadVoices();
-    const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.volume=1;
-    const v=voices.find(x=>x.voiceURI===st.voice)||voices.find(x=>x.lang==='en-GB')||voices.find(x=>/^en/.test(x.lang));
-    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
-    keep.push(u);if(keep.length>5)keep.shift();
-    u.onend=u.onerror=()=>{const i=keep.indexOf(u);if(i>-1)keep.splice(i,1)};
+    const u=mkUtt(t,st,true,log);
     try{synth.resume()}catch(e){}
     if(synth.speaking||synth.pending){synth.cancel();setTimeout(()=>synth.speak(u),80)}else synth.speak(u);
-    return true}catch(e){return false}
+    setTimeout(()=>{if(!u._ok){log&&log('Nothing started with the chosen voice, trying the default voice…');try{synth.cancel();synth.speak(mkUtt(t,st,false,log))}catch(e){}}},1600);
+    return true}catch(e){log&&log('Speech failed: '+(e&&e.message||e));return false}
 }
-function speak(t,st=S.settings){
+function speak(t,st=S.settings,log){
   t=String(t||'').trim();if(!t)return;
   if(tts&&(st.engine==='claude'||!synth)){tts.speak(t,{rate:Math.min(1.5,Math.max(.7,st.rate))}).catch(()=>{if(!synth||!devSpeak(t,st))showText(t)});return}
-  if(!synth||!devSpeak(t,st))showText(t);
+  if(!synth){log&&log('This browser has no speech support.');showText(t);return}
+  if(!devSpeak(t,st,log))showText(t);
 }
 
 /* ---------- render ---------- */
@@ -386,7 +394,7 @@ function settingsDlg(){
      ${tts?`<label class="f">Speech engine<select id="s-eng"><option value="device" ${s.engine==='device'?'selected':''}>This device's voices (fastest)</option><option value="claude" ${s.engine==='claude'?'selected':''}>Claude voice</option></select></label>`:''}
      ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
      <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
-     <div class="row"><button class="sb" data-d="test">Test voice</button></div></fieldset>
+     <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
     <fieldset><legend>About me card</legend>
      <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
      <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
@@ -399,7 +407,9 @@ function settingsDlg(){
      <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>`,
    `<span class="sp"></span><button class="sb pri" data-d="save">Done</button>`,
    {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
-    test(){speak('Hello, this is my voice.',{...S.settings,...read()})},
+    test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
+      loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
+      speak('Hello, this is my voice.',{...S.settings,...read(),engine:'device'},log)},
     dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagossip-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
     async copy(){const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
     restore(){let j;try{j=JSON.parse(val('s-json'))}catch(e){toast("That doesn't look like a backup");return}
