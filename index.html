@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GmaGab</title>
+<title>GmaGossip</title>
 <meta name="claude:search" content="A large-button communication board for adults who find it hard to speak: tap a picture and one or two words are spoken aloud. Yes, No and Wait stay on screen on every page, and an About me card explains to others. Every button, photo, page and setting can be changed by a family member in a locked edit mode. Also known as an AAC app, speech aid or communication book, laid out for tablets with a phone layout for out and about.">
 <meta name="theme-color" content="#0E5E63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GmaGab">
+<meta name="apple-mobile-web-app-title" content="GmaGossip">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -83,7 +83,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
 main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
-.ebar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:light-dark(#e3ecff,#172a48)}
+.ebar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:light-dark(#DCEDEC,#16302f)}
+.ebar .bk{flex-basis:100%;margin:0;font-weight:700;color:light-dark(#8a2c14,#ffb4a0)}
 .editing .ebar{display:flex}.ebar p{margin:0;flex:1 1 240px}
 .grp{margin-bottom:20px}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}
@@ -116,7 +117,7 @@ aside .ph{margin:0;font-size:13px;color:var(--mut);text-align:center;display:non
 </style>
 <div class="wrap">
 <main id="main">
-  <div class="ebar"><p><b>Editing.</b> Tap any button to change it, or use the + tiles. Yes, No and the other buttons in the side column are edited the same way.</p><button class="sb" data-act="settings">Settings</button><button class="sb" data-act="editPage">Page settings</button><button class="sb pri" data-act="done">Done</button></div>
+  <div class="ebar"><p><b>Editing.</b> Tap any button to change it, or use the + tiles. Yes, No and the other buttons in the side column are edited the same way.</p><button class="sb" data-act="settings">Settings</button><button class="sb" data-act="editPage">Page settings</button><button class="sb pri" data-act="done">Done</button><p class="bk" id="bkWarn" hidden></p></div>
   <div id="board"></div>
   <p class="note" id="starterNote">Starter board: hold Edit for a second to change any word, picture, colour or page.</p>
 </main>
@@ -171,7 +172,7 @@ function starter(){
   const B=(label,sym,x={})=>({id:uid(),label,sym,say:'',img:'',color:'',act:'speak',page:'',...x});
   const G=(name,color,list)=>({id:uid(),name,color,buttons:list.map(a=>B(...a))});
   const P=(name,groups)=>({id:uid(),name,groups});
-  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>[ '',l,{say:'It starts with '+l}]);
+  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['',l]);
   return {v:2,updated:0,settings:{...DEF_SET},
     pin:{id:'pin',name:'Always on screen',color:'white',buttons:[
       B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Wait','✋',{say:'Wait, please'}),B('Not sure','🤷'),
@@ -200,11 +201,17 @@ function starter(){
 }
 
 /* ---------- state + local storage ---------- */
-const LS='talkboard-v2';/* Nattermate, personal copy: GmaGab */
+const LS='talkboard-v2';/* Nattermate, personal copy: GmaGossip */
 let S=null;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.pages)&&j.pages.length&&j.pin)S=j}catch(e){}
 if(!S)S=starter();
 S.settings={...DEF_SET,...S.settings};
+{let fixed=false;S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>{if(/^It starts with [A-Z]$/.test(b.say||'')&&b.say.slice(-1)===b.sym){b.say='';fixed=true}})));
+ if(fixed){try{localStorage.setItem('talkboard-v2',JSON.stringify(S))}catch(e){}}}
+const BK='gmagossip-last-backup';
+const lastBk=()=>{try{return +localStorage.getItem(BK)||0}catch(e){return 0}};
+function markBk(){try{localStorage.setItem(BK,String(Date.now()))}catch(e){}render()}
+function bkText(){const t=lastBk();if(!t)return 'Not backed up yet.';const d=Math.floor((Date.now()-t)/864e5);return 'Last backed up '+(d<1?'today':d===1?'yesterday':d+' days ago')+' ('+new Date(t).toLocaleDateString('en-GB')+').'}
 let cur=S.pages[0].id,editing=false,bar=[],undoSnap=null,last=null,lastTap=0;
 const dirty=new Set(),gone=new Set();
 const page=()=>S.pages.find(p=>p.id===cur)||S.pages[0];
@@ -260,6 +267,7 @@ function render(){
   const c=document.body.classList;c.toggle('editing',editing);c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
   $('#editBtn').classList.toggle('on',editing);$('#editBtn').setAttribute('aria-pressed',editing);
   $('#starterNote').hidden=S.updated>0;
+  {const w=$('#bkWarn'),t=lastBk(),old=!t||Date.now()-t>14*864e5;w.hidden=!(old&&S.updated>0&&S.updated>t);w.textContent=(t?bkText()+' ':'This board has not been backed up. ')+'Settings, Download backup file keeps a copy safe.'}
   renderTabs();renderBoard();renderPin();renderTop();
 }
 
@@ -367,15 +375,15 @@ function settingsDlg(){
      <div class="row"><button class="sb" data-d="test">Test voice</button></div></fieldset>
     <fieldset><legend>Editing</legend><label class="ck"><input type="checkbox" id="s-lock" ${s.lock?'checked':''}> Lock editing: Edit must be held for a second to unlock</label></fieldset>
     <fieldset><legend>Backup and restore</legend>
-     <p class="note" style="margin:0">Copy the board to keep a backup or move it to another account. Paste a backup below to restore it.</p>
+     <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board is saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
      <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
      <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
      <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>`,
    `<span class="sp"></span><button class="sb pri" data-d="save">Done</button>`,
    {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
     test(){speak('Hello, this is my voice.',{...S.settings,...read()})},
-    dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagab-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
-    async copy(){const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
+    dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagossip-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
+    async copy(){const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
     restore(){let j;try{j=JSON.parse(val('s-json'))}catch(e){toast("That doesn't look like a backup");return}
       if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
       replaceAll(j,'Board restored')},
