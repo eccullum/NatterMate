@@ -135,7 +135,7 @@ body{background:var(--card)}.wrap,main{background:var(--bg)}
 .tile img{display:block;width:calc(var(--bs)*.5);height:calc(var(--bs)*.5);object-fit:cover;border-radius:12px}
 .tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
 .tile .rm{position:absolute;top:-12px;right:-12px;width:44px;height:44px;border-radius:50%;background:transparent;color:#fff;font-size:26px;line-height:40px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
-.editing .tile .fold{display:none}
+.editing .tile 
 .tile .rm::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#b3261e;border:2px solid var(--bg);z-index:-1}
 @media(max-width:640px){.quick .tile .rm{top:-14px;right:-14px;font-size:22px}.quick .tile .rm::before{inset:10px}}
 .grid,.quick{overflow:visible}.editing .grid{padding-top:8px}
@@ -158,7 +158,7 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 .recb.counting{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .cd{position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;display:none;align-items:center;justify-content:center;gap:16px;min-width:240px;padding:16px 26px;border-radius:22px;background:var(--card);border:2px solid var(--acc);box-shadow:0 12px 36px rgba(0,0,0,.3);font-weight:700;font-size:18px}
 .cd.on{display:flex}.cd b{font-size:64px;line-height:1;color:var(--acc)}.cd.live b{color:#b3261e;font-size:40px}
-.tile .fold{position:absolute;top:0;right:0;width:24px;height:24px;background:linear-gradient(225deg,var(--ink) 50%,transparent 50%);border-top-right-radius:16px;opacity:.5}
+.tile .fold{position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,light-dark(rgba(31,42,46,.38),rgba(255,255,255,.45)) 50%,transparent 50%);border-top-right-radius:var(--r-l);pointer-events:none}.editing .fold{display:none}
 .c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
 .hc .tile:not(.add){background:var(--card)!important;border:3px solid var(--ink);box-shadow:none}
 .editing .tile:not(.add){outline:2px dashed var(--mut);outline-offset:-7px}
@@ -263,8 +263,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (42): full-width smart bar';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
+const APP_VERSION='11 Dec 2026 (43): linked buttons and back to Home';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -339,6 +339,9 @@ S.settings={...DEF_SET,...S.settings};
      if(i>-1){const fam=pp.groups[i];fam.name='Family';const mv=fam.buttons.filter(b=>b.label==='Friend'||b.label==='Neighbour');fam.buttons=fam.buttons.filter(b=>!mv.includes(b));
        pp.groups.splice(i+1,0,{id:uid(),name:'Friends',color:fam.color||'yellow',buttons:mv})}}
    S.mig.people=true;m=true}
+ if(!S.mig.links){const pg=n=>S.pages.find(p=>p.name===n),hp=pg('Home'),fd=pg('Food & drink'),hl=pg('Health');
+   const L=(gn,lab,tp)=>{const g=hp&&tp&&hp.groups.find(x=>x.name===gn),b=g&&g.buttons.find(x=>x.label===lab);if(b&&b.act!=='page'&&!b.link)b.link=tp.id};
+   L('I want','Food',fd);L('I feel','Pain',hl);S.mig.links=true;m=true}
  if(m){try{localStorage.setItem('talkboard-v2',JSON.stringify(S))}catch(e){}}}
 if(S.pin&&S.pin.buttons.map(b=>b.label).join('|')==='Yes|No|Wait|Not sure|About me'){
   const fresh=starter().pin;S.pin=fresh;try{localStorage.setItem('talkboard-v2',JSON.stringify(S))}catch(e){}}
@@ -581,7 +584,7 @@ async function restoreAudio(a){if(!a||typeof a!=='object')return;for(const k of 
 
 /* ---------- render ---------- */
 const sym=b=>{const im=safeImg(b.img);return im?`<img src="${im}" alt="">`:esc(b.sym)};
-const tile=(b,g)=>`<button class="tile c-${esc(b.color||g.color)}${g.id==='pin'&&(/^help$/i.test(b.label||'')||b.sym==='🆘')?' urgent':''}" data-act="tap" data-g="${esc(g.id)}" data-b="${esc(b.id)}" aria-label="${esc(b.label||b.sym)}"><span class="sym" aria-hidden="true">${sym(b)}</span>${b.label?`<span class="lab">${esc(b.label)}</span>`:''}${editing?`<span class="rm" data-act="rmb" data-g="${esc(g.id)}" data-b="${esc(b.id)}" role="button" aria-label="Remove ${esc(b.label||b.sym)}">−</span>`:''}${b.act==='page'?'<span class="fold"></span>':''}${b.rec?'<svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>':''}</button>`;
+const tile=(b,g)=>`<button class="tile c-${esc(b.color||g.color)}${g.id==='pin'&&(/^help$/i.test(b.label||'')||b.sym==='🆘')?' urgent':''}" data-act="tap" data-g="${esc(g.id)}" data-b="${esc(b.id)}" aria-label="${esc(b.label||b.sym)}"><span class="sym" aria-hidden="true">${sym(b)}</span>${b.label?`<span class="lab">${esc(b.label)}</span>`:''}${editing?`<span class="rm" data-act="rmb" data-g="${esc(g.id)}" data-b="${esc(b.id)}" role="button" aria-label="Remove ${esc(b.label||b.sym)}">−</span>`:''}${b.act==='page'||b.link&&S.pages.some(p=>p.id===b.link)?'<span class="fold" aria-hidden="true"></span>':''}${b.rec?'<svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>':''}</button>`;
 function renderTabs(){
   $('#tabs').innerHTML=S.pages.map(p=>`<button class="tab" role="tab" data-act="page" data-p="${esc(p.id)}" ${p.id===page().id?'aria-current="page" aria-selected="true"':''}>${esc(p.name)}</button>`).join('')+(editing?'<button class="tab new" data-act="addPage">+ Page</button>':'');
   const a=$('#tabs [aria-current]');if(a)a.scrollIntoView({block:'nearest'});
@@ -701,7 +704,7 @@ function editBtn(gid,bid){
   }
   const actVal=b.act==='page'&&b.page?'p:'+b.page:(b.act==='show'?'show':'speak');
   const pv=()=>{const el=$('#f-pv');el.className='pv c-'+(picked('bc')||g.color);el.innerHTML=img?`<img src="${img}" alt="">`:esc(val('f-sym')||'?')};
-  const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)'};
+  const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)';const l=$('#f-linkL');if(l)l.hidden=val('f-act').startsWith('p:')};
   const fg=allGroups();
   openDlg(isNew?'New button':'Edit button',
    `<div class="tp" data-panel="look"><label class="f">Word on the button<input type="text" id="f-label" maxlength="40" placeholder="e.g. Tea"></label>
@@ -710,6 +713,7 @@ function editBtn(gid,bid){
       <div class="row"><label class="sb" style="display:inline-flex;align-items:center">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label><button type="button" class="sb" data-d="noimg">Remove photo</button></div></div></div>
     ${swatches('bc',b.color,true)}</div>
     <div class="tp" data-panel="action" hidden><label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f" id="f-linkL">Then open a page<select id="f-link"><option value="">No, stay here</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="${esc(x.id)}" ${b.link===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label class="f">Where it goes<select id="f-grp">${fg.map(([x,pg])=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${x.id==='pin'?'Top row (always on screen)':esc(pg.name+': '+x.name)}</option>`).join('')}</select></label>
     ${isNew?'':'<div class="row"><button type="button" class="sb" data-d="l">◀ Earlier</button><button type="button" class="sb" data-d="r">Later ▶</button></div><button type="button" class="sb dan" data-d="del">Remove this button</button>'}</div>
     <div class="tp" data-panel="sound" hidden><label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
@@ -720,7 +724,7 @@ function editBtn(gid,bid){
    `<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
    {save(){
       b.label=val('f-label').trim();b.say=val('f-say').trim();b.sym=val('f-sym').trim();b.img=img;b.color=picked('bc');
-      const a=val('f-act');b.act=a.startsWith('p:')?'page':a;b.page=a.startsWith('p:')?a.slice(2):'';
+      const a=val('f-act');b.act=a.startsWith('p:')?'page':a;b.page=a.startsWith('p:')?a.slice(2):'';b.link=b.act==='page'?'':val('f-link');if(!b.link)delete b.link;
       if(!b.label&&!b.sym&&!img){toast('Give the button a word, picture or photo');return}
       if(b.act==='show'&&!b.say)b.say=b.label;
       if(recChanged){b.rec=!!rec;saveRec(b.id,rec).then(render).catch(()=>toast("The recording couldn't be saved"))}
@@ -768,7 +772,7 @@ function editPage(isNew){
     l(){mv(-1)},r(){mv(1)},
     del(){if(S.pages.length<2){toast('The board needs at least one page');return}askDelete('page',`“${esc(p.name)}” and everything on it will be removed.`,()=>{
       S.pages=S.pages.filter(x=>x.id!==p.id);gone.add(p.id);
-      const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}};
+      const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}if(b.link===p.id){delete b.link;if(pid)dirty.add(pid)}};
       S.pages.forEach(x=>x.groups.forEach(g=>g.buttons.forEach(b=>unlink(b,x.id))));S.pin.buttons.forEach(b=>unlink(b));
       cur=S.pages[0].id;save(null)})}},
    ()=>{$('#f-pn').value=p?p.name:'';$('#f-pn').focus()});
@@ -844,7 +848,7 @@ function delPage(){
    `<button class="sb" data-d="cancel">Keep it</button><span class="sp"></span><button class="sb pri" data-d="yes">Delete page</button>`,
    {yes(){snapshot();keepRemoved(p,p.groups.flatMap(g=>g.buttons.map(b=>[b,g])));
      S.pages=S.pages.filter(x=>x.id!==p.id);gone.add(p.id);
-     const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}};
+     const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}if(b.link===p.id){delete b.link;if(pid)dirty.add(pid)}};
      S.pages.forEach(x=>x.groups.forEach(g=>g.buttons.forEach(b=>unlink(b,x.id))));S.pin.buttons.forEach(b=>unlink(b));
      cur=S.pages[0].id;save(null);closeDlg();render();toast('Deleted '+p.name,restoreSnap)}});
 }
@@ -908,6 +912,7 @@ function settingsDlg(){
    `<div class="tp" data-panel="display"><fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
     <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
     <fieldset><legend>Side panel (pages, Edit, Settings)</legend>${radio('sd',[['l','On the left'],['r','On the right']],s.sideLeft?'l':'r')}</fieldset>
+    <fieldset><legend>Back to ${esc(S.pages[0].name)} after speaking</legend>${radio('hb',[['pause','After a pause'],['now','Straight away'],['off','Never']],s.homeBack||'pause')}</fieldset>
     <label class="ck"><input type="checkbox" id="s-swipe" ${s.swipePages?'checked':''}> Swipe left or right on the board to change page</label>
     <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label></div>
     <div class="tp" data-panel="speech" hidden><fieldset><legend>Tapping</legend>
@@ -952,7 +957,7 @@ function settingsDlg(){
     reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
    ()=>{$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1);const pw=()=>{$('#s-pinw').hidden=picked('pr')!=='pin'};pw();dlg.querySelectorAll('input[name=pr]').forEach(r=>r.onchange=pw);$('#s-pin').value=s.pin||''},[['display','Display'],['speech','Speech'],['smart','Smart'],['family','Family']]);
   function protRead(){const pr=picked('pr')||'hold',pin=val('s-pin').replace(/\D/g,'');return{protect:pr==='pin'&&pin.length!==4?(S.settings.protect||'hold'):pr,pin:pr==='pin'&&pin.length===4?pin:(S.settings.pin||''),lock:pr==='hold'}}
-  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',homeBack:picked('hb')||'pause',swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -963,6 +968,12 @@ function replaceAll(n,msg){
 /* ---------- actions ---------- */
 function go(pid){const a=S.pages.findIndex(p=>p.id===cur),b=S.pages.findIndex(p=>p.id===pid);cur=pid;renderTabs();renderBoard();$('#main').scrollTop=0;
   if(a!==b){const el=$('#board');el.classList.remove('slide-in-r','slide-in-l');void el.offsetWidth;el.classList.add(b>a?'slide-in-r':'slide-in-l')}}
+/* return to Home after speaking on another page */
+let homeT=0;
+const homeGo=()=>{homeT=0;const h=S.pages[0];if(h&&!editing&&!dlg.open&&cur!==h.id)go(h.id)};
+function spoke(){clearTimeout(homeT);homeT=0;const m=S.settings.homeBack,h=S.pages[0];if(!h||m==='off'||cur===h.id)return;homeT=setTimeout(homeGo,m==='now'?1200:8000)}
+function noHome(){clearTimeout(homeT);homeT=0}
+document.addEventListener('pointerdown',e=>{if(!homeT)return;if(e.target.closest('.tab'))return noHome();if(S.settings.homeBack==='pause'){clearTimeout(homeT);homeT=setTimeout(homeGo,8000)}},true);
 const ACT={
   page(a){go(a.dataset.p)},
   smartmore(){smartMore()},
@@ -970,7 +981,7 @@ const ACT={
     const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
     a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),180);
     say(c.id,c.say);if(S.settings.addToBar){bar.push({label:c.l,sym:c.sym,img:c.img,say:c.say});renderTop()}
-    learn(c.k);const nx=suggest(c.k,'');showChips(nx.length?nx:chips)},
+    learn(c.k);const nx=suggest(c.k,'');showChips(nx.length?nx:chips);spoke()},
   tap(a){
     const g=grp(a.dataset.g),b=g&&g.buttons.find(x=>x.id===a.dataset.b);if(!b)return;
     if(editing){if(dragEnded){dragEnded=false;return}return editBtn(g.id,b.id)}
@@ -983,7 +994,8 @@ const ACT={
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
     if(S.settings.speakOnTap||!S.settings.addToBar)say(b.id,t);
     smartAfter(b,g);
-    renderTop()},
+    renderTop();
+    if(b.link&&S.pages.some(p=>p.id===b.link)&&b.link!==cur){clearTimeout(homeT);setTimeout(()=>go(b.link),350)}else if(g.id!=='pin')spoke()},
   about(a){
     if(editing)return settingsDlg();
     const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
