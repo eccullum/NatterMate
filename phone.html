@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GmaGossip phone preview</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Preview harness: the live app inside a device frame, reloading itself when a new version is pushed. */
+:root{--bg:#e8eeed;--ink:#1F2A2E;--acc:#0E5E63;--mut:#566375}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #d3dae2}
+.bar b{margin-right:6px}
+.bar button,.bar select{min-height:36px;padding:0 12px;border-radius:10px;border:2px solid #d3dae2;background:#fff;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar .st{margin-left:auto;color:var(--mut);font-size:14px}
+.stage{display:grid;place-items:center;overflow:hidden;min-height:0}
+.dev{position:relative;background:#111;border-radius:var(--r);padding:var(--b);box-shadow:0 30px 60px rgba(0,0,0,.25);transform-origin:center center}
+.scr{border-radius:calc(var(--r) - var(--b));overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sbar{flex:none;height:var(--sb);display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-weight:700;font-size:15px;background:#fff;color:#1F2A2E}
+.dev iframe{display:block;border:0;background:#fff;flex:none}
+.notch{position:absolute;top:calc(var(--b) + 11px);left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#000;pointer-events:none}
+.tablet .notch{display:none}
+.land .notch{display:none}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>GmaGossip preview</b>
+  <select id="dev" aria-label="Device">
+    <option value="390x844">iPhone 15 / 16</option>
+    <option value="375x667">iPhone SE</option>
+    <option value="430x932">iPhone Pro Max</option>
+    <option value="820x1180">iPad Air (tablet)</option>
+    <option value="744x1133">iPad mini (tablet)</option>
+  </select>
+  <button id="rot">Rotate</button>
+  <button id="reload">Reload app</button>
+  <button id="auto" class="on" aria-pressed="true">Auto-update on</button>
+  <span class="st" id="st">Checking for updates…</span>
+</div>
+<div class="stage" id="stage">
+  <div class="dev" id="frame"><div class="scr"><div class="sbar"><span id="clock"></span><span>●●● 100%</span></div><iframe id="app" title="GmaGossip app" src="./" allow="microphone; autoplay"></iframe></div><div class="notch"></div></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+let land=false,auto=true,lastSig='',timer=null;
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('preview-prefs')||'{}')}catch(e){return{}}})();
+if(saved.dev)$('#dev').value=saved.dev;land=!!saved.land;
+function savePrefs(){try{localStorage.setItem('preview-prefs',JSON.stringify({dev:$('#dev').value,land}))}catch(e){}}
+function layout(){
+  let [w,h]=$('#dev').value.split('x').map(Number);if(land)[w,h]=[h,w];
+  const tablet=Math.min(w,h)>600,f=$('#frame'),b=tablet?18:14,r=tablet?36:54;
+  const sb=tablet?24:(land?0:54);
+  f.classList.toggle('tablet',tablet);f.classList.toggle('land',land);f.style.setProperty('--b',b+'px');f.style.setProperty('--r',r+'px');f.style.setProperty('--sb',sb+'px');
+  const ifr=$('#app');ifr.style.width=w+'px';ifr.style.height=(h-sb)+'px';$('.sbar').style.display=sb?'flex':'none';
+  const st=$('#stage'),fw=w+b*2,fh=h+b*2,sc=Math.min(1,(st.clientWidth-32)/fw,(st.clientHeight-32)/fh);
+  f.style.transform='scale('+sc+')';f.style.margin=(-(fh*(1-sc))/2)+'px '+(-(fw*(1-sc))/2)+'px';
+  $('#rot').textContent=land?'Portrait':'Landscape';
+}
+async function sig(){const r=await fetch('index.html?check='+Date.now(),{cache:'no-store'});const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;
+  const m=t.match(/APP_VERSION='([^']*)'/);return{h:String(h),v:m?m[1]:'unknown'}}
+async function check(){
+  try{const s=await sig();
+    if(lastSig&&s.h!==lastSig){$('#app').contentWindow.location.reload();$('#st').textContent='Updated to '+s.v+' at '+new Date().toLocaleTimeString('en-GB')}
+    else $('#st').textContent='Version '+s.v+' · checked '+new Date().toLocaleTimeString('en-GB');
+    lastSig=s.h}catch(e){$('#st').textContent='Offline: showing the saved version'}
+}
+function schedule(){clearInterval(timer);if(auto)timer=setInterval(check,10000)}
+$('#dev').onchange=()=>{savePrefs();layout()};
+$('#rot').onclick=()=>{land=!land;savePrefs();layout()};
+$('#reload').onclick=()=>{$('#app').contentWindow.location.reload();check()};
+$('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#auto').setAttribute('aria-pressed',auto);$('#auto').textContent=auto?'Auto-update on':'Auto-update off';schedule()};
+new ResizeObserver(layout).observe($('#stage'));
+const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
+layout();check();schedule();
+}
+</script>
+</body>
+</html>
