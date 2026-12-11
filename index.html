@@ -167,7 +167,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (4): recorded voices';
+const APP_VERSION='11 Dec 2026 (5): recording fixes';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -323,14 +323,15 @@ function render(){
 }
 
 /* ---------- small UI helpers ---------- */
-let tT;
+let tT;const dlg=document.getElementById('dlg');
 function toast(msg,undo){
+  const host=dlg.open?dlg:document.body;if($('#toast').parentNode!==host)host.appendChild($('#toast'));
   $('#toastT').textContent=msg;const b=$('#toastB');b.hidden=!undo;b.onclick=()=>{undo();$('#toast').classList.remove('on')};
   $('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000);
 }
 function showText(t){$('#showT').textContent=t;$('#show').classList.add('on')}
 $('#show').onclick=()=>$('#show').classList.remove('on');
-const dlg=$('#dlg');let dActs={};
+let dActs={};
 function openDlg(title,body,foot,acts,mount){
   $('#dlgT').textContent=title;$('#dlgB').innerHTML=`<div class="db">${body}</div><div class="df">${foot}</div>`;
   if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}
@@ -391,13 +392,26 @@ function editBtn(gid,bid){
       save(p.id);closeDlg();render()},
     noimg(){img='';pv()},l(){move(-1)},r(){move(1)},
     async rec(){
+      const st=$('#f-recst');
       if(mr){stopRec();return}
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('The microphone isn\'t available. Allow it in Settings, or use an audio file.');return}
-      const chunks=[];mr=new MediaRecorder(stream);
-      mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-      mr.onstop=()=>{const type=mr.mimeType||(chunks[0]&&chunks[0].type)||'audio/mp4';stream.getTracks().forEach(t=>t.stop());stream=null;mr=null;
-        if(chunks.length){rec=new Blob(chunks,{type});recChanged=true}recState()};
-      mr.start();recTimer=setTimeout(stopRec,10000);recState()},
+      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){st.textContent="This browser can't record here. Use an audio file instead (for example a Voice Memo).";return}
+      st.textContent='Asking for the microphone…';
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+      catch(e){const n=e&&e.name||'';
+        st.textContent=n==='NotAllowedError'?"The microphone was blocked. On iPhone or iPad: Settings, Safari, Microphone, set to Ask or Allow, then fully close and reopen the app. Or use an audio file."
+          :n==='NotFoundError'?'No microphone was found on this device. Use an audio file instead.'
+          :"The microphone couldn't start ("+(n||'unknown error')+'). Use an audio file instead.';return}
+      try{
+        const chunks=[];let type='';
+        for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){type=t;break}}
+        mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
+        mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+        mr.onerror=e=>{st.textContent='Recording stopped with an error ('+((e.error&&e.error.name)||'unknown')+'). Try again, or use an audio file.'};
+        mr.onstop=()=>{const t=(mr&&mr.mimeType)||type||(chunks[0]&&chunks[0].type)||'audio/mp4';if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;mr=null;
+          if(chunks.length){rec=new Blob(chunks,{type:t});recChanged=true;recState()}else{recState();st.textContent='Nothing was recorded. Try again and speak after tapping Record.'}};
+        mr.start(250);recTimer=setTimeout(stopRec,10000);recState()}
+      catch(e){if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;mr=null;recState();
+        st.textContent="Recording isn't supported here ("+(e&&e.name||'unknown error')+'). Use an audio file instead.'}},
     play(){const blob=recChanged?rec:null;if(blob){if(player)player.pause();player=new Audio(URL.createObjectURL(blob));player.play().catch(()=>{})}else playRec(b.id)},
     unrec(){rec=null;recChanged=true;recState()},
     del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
