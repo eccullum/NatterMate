@@ -97,9 +97,11 @@ main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
 .tile .mic{position:absolute;top:7px;left:9px;width:18px;height:18px;opacity:.55}
 .sb.recording{background:#b3261e;border-color:#b3261e;color:#fff}
-.recb{min-height:64px;min-width:200px;font-size:18px;touch-action:none;-webkit-user-select:none;user-select:none}
+.recb{width:260px;max-width:100%;min-height:64px;font-size:18px;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#f-recst{min-height:2.9em}
+dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .recb.counting{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
-.cd{display:none;align-items:center;justify-content:center;gap:16px;padding:10px;border-radius:14px;background:var(--bg);font-weight:700}
+.cd{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;display:none;align-items:center;justify-content:center;gap:16px;min-width:240px;padding:16px 26px;border-radius:22px;background:var(--card);border:2px solid var(--acc);box-shadow:0 12px 36px rgba(0,0,0,.3);font-weight:700;font-size:18px}
 .cd.on{display:flex}.cd b{font-size:64px;line-height:1;color:var(--acc)}.cd.live b{color:#b3261e;font-size:40px}
 .tile .fold{position:absolute;top:0;right:0;width:24px;height:24px;background:linear-gradient(225deg,var(--ink) 50%,transparent 50%);border-top-right-radius:16px;opacity:.5}
 .c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
@@ -171,7 +173,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (7): hold to record';
+const APP_VERSION='11 Dec 2026 (8): countdown bubble';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -366,7 +368,8 @@ function editBtn(gid,bid){
     btn.textContent=phase==='rec'?'Recording… let go to stop':phase==='count'?'Keep holding…':phase==='mic'?'Getting the microphone…':(has?'Hold to record again':'Hold to record');
     $('#f-play').hidden=!has||phase!=='idle';$('#f-unrec').hidden=!has||phase!=='idle';
     if(phase==='idle')cd('','');
-    $('#f-recst').textContent=msg||(phase!=='idle'?'':has?'This button plays the recording. Unrecorded buttons use the device voice.':(canRec?'Press and hold Record: it counts down 3, 2, 1, then records until you let go (up to 10 seconds).':'No recording yet. The device voice will say it.'))};
+    dlg.classList.toggle('rec-hold',phase!=='idle');
+    if(msg||phase==='idle')$('#f-recst').textContent=msg||(has?'This button plays the recording. Unrecorded buttons use the device voice.':(canRec?'Press and hold Record: it counts down 3, 2, 1, then records until you let go (up to 10 seconds).':'No recording yet. The device voice will say it.'))};
   const dropStream=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;autoAudio()};
   const stopRec=()=>{clearTimeout(recTimer);if(mr&&mr.state==='recording')mr.stop()};
   const micError=e=>{const n=e&&e.name||'';return n==='NotAllowedError'?'The microphone was blocked. On iPhone or iPad: Settings, Safari, Microphone, set to Ask or Allow, then fully close and reopen the app. Or use an audio file.'
@@ -409,8 +412,8 @@ function editBtn(gid,bid){
     <label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
     <fieldset><legend>Recorded voice</legend>
       <p class="note" id="f-recst" style="margin:0"></p>
-      <div class="cd" id="f-cd" aria-live="assertive"><b id="f-cdn"></b><span id="f-cdt"></span></div>
-      <div class="row"><button type="button" class="sb recb" id="f-recb">Hold to record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div></fieldset>
+      <div class="row"><button type="button" class="sb recb" id="f-recb">Hold to record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div>
+      <div class="cd" id="f-cd" aria-live="assertive"><b id="f-cdn"></b><span id="f-cdt"></span></div></fieldset>
     ${swatches('bc',b.color,true)}
     <label class="f">Where it goes<select id="f-grp"><option value="pin" ${gid==='pin'?'selected':''}>Always on screen (side column)</option>${p.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${esc(p.name)}: ${esc(x.name)}</option>`).join('')}</select></label>`,
    `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="l" aria-label="Move earlier">◀</button><button class="sb" data-d="r" aria-label="Move later">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
@@ -429,7 +432,7 @@ function editBtn(gid,bid){
     del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
    ()=>{$('#f-label').value=b.label;$('#f-say').value=b.say;$('#f-sym').value=b.sym;pv();sayLbl();
      $('#f-sym').oninput=pv;$('#f-act').onchange=sayLbl;dlg.querySelectorAll('input[name=bc]').forEach(r=>r.onchange=pv);
-     recState();dlgCleanup=()=>{holding=false;clearInterval(cdTimer);stopRec();dropStream();phase='idle'};
+     recState();dlgCleanup=()=>{holding=false;clearInterval(cdTimer);stopRec();dropStream();phase='idle';dlg.classList.remove('rec-hold')};
      {const rb=$('#f-recb');rb.addEventListener('pointerdown',e=>{e.preventDefault();pressRec(e)});
       ['pointerup','pointercancel','lostpointercapture'].forEach(n=>rb.addEventListener(n,releaseRec));
       rb.addEventListener('contextmenu',e=>e.preventDefault());
