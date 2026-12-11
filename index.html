@@ -94,7 +94,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .hadd{position:relative;overflow:hidden;margin-left:10px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:2px dashed var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hadd .fill{position:absolute;inset:0;background:var(--acc);opacity:.25;transform:scaleX(0);transform-origin:left;pointer-events:none}
 .hadd.holding .fill{transform:scaleX(1);transition:transform 1s linear}
-.editing .hadd{display:none}
+
 .pempty{margin:0;color:var(--mut);font-size:16px}
 .newg{margin-top:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--bs),1fr));gap:10px}
@@ -105,6 +105,8 @@ main{flex:1;min-height:0;overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .tile .rm{position:absolute;top:-6px;right:-6px;width:34px;height:34px;border-radius:50%;background:#b3261e;color:#fff;font-size:26px;line-height:30px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
 .editing .tile .fold{display:none}
 .grid,.quick{overflow:visible}.editing .grid{padding-top:8px}
+.pindots{display:flex;justify-content:center;gap:14px;padding:8px 0}.pindots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--acc)}.pindots i.on{background:var(--acc)}
+.pinpad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}.pinpad .sb{min-height:64px;font-size:24px}
 .pk h4{margin:6px 0 0;font-size:16px}.pk .sgs{display:flex;flex-wrap:wrap;gap:8px}.pk .sc{min-height:52px;font-size:16px}
 .tile.dragging{opacity:.3}
 .ghost{position:fixed;z-index:100;pointer-events:none;margin:0;transform:scale(1.08);box-shadow:0 14px 30px rgba(0,0,0,.3)!important;opacity:.95}
@@ -182,7 +184,13 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 <style>
 dialog{width:min(580px,94vw);max-height:90dvh;border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,15,20,.55)}
-.dh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.dh{position:sticky;top:0;padding:14px 18px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.dhr{display:flex;align-items:center;padding-bottom:12px}
+.dtabs{display:flex;gap:4px;margin:0 -4px}.dtabs:empty{display:none}
+.dtabs button{flex:1;min-height:46px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;font-size:16px;color:var(--mut);padding:0 6px}
+.dtabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+dialog[open]{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:640px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:90dvh}dialog[open]{animation:sheet .22s ease-out}@keyframes sheet{from{transform:translateY(40%)}to{transform:none}}}
 .dh h3{margin:0;font-size:21px}
 .db{padding:16px 18px;display:grid;gap:14px}
 .db label.f{display:grid;gap:4px;font-weight:700}
@@ -208,7 +216,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}legend{font-weight:700
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:700;z-index:60;max-width:92vw}
 .toast.on{display:flex}.toast button{border:0;border-radius:8px;min-height:40px;padding:0 12px;background:var(--card);color:var(--ink);font-weight:700}
 </style>
-<dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><span id="dlgHx" style="margin-left:auto;margin-right:8px;display:flex;gap:8px"></span><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgB"></div></dialog>
+<dialog id="dlg"><div class="dh"><div class="dhr"><h3 id="dlgT"></h3><span id="dlgHx" style="margin-left:auto;margin-right:8px;display:flex;gap:8px"></span><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgTabs" class="dtabs" role="tablist"></div></div><div id="dlgB"></div></dialog>
 <div class="show" id="show" role="button" aria-label="Close"><div><span id="showT"></span><small>Tap anywhere to close</small></div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden>Undo</button></div>
 
@@ -219,8 +227,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,sideLeft:false,holdMenu:true,useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (33): steady screen';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,sideLeft:false,protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
+const APP_VERSION='11 Dec 2026 (34): family mode and tabbed sheets';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -544,9 +552,9 @@ function renderTabs(){
 }
 function renderBoard(){
   const p=page();
-  const hold=(what,g,label)=>`<button class="hadd" data-hold="${what}"${g?` data-g="${esc(g.id)}"`:''} aria-label="${esc(label)}"><span class="fill"></span>${what==='person'?'+ Add':'+ New group'}</button>`;
+  const hold=(what,g,label)=>editing?`<button class="hadd" data-act="${what==='person'?'addperson':'addpgroup'}"${g?` data-g="${esc(g.id)}"`:''} aria-label="${esc(label)}">${what==='person'?'+ Add person':'+ New group'}</button>`:'';
   const gs=p.groups.map(g=>`<section class="grp"><h2 class="gh"><span class="dot c-${esc(g.color)}"></span>${esc(g.name)}${p.people?hold('person',g,'Add a person to '+g.name):''}<button class="sb ge" data-act="editGroup" data-g="${esc(g.id)}">Edit group</button></h2>
-    ${p.people&&!g.buttons.length&&!editing?'<p class="pempty">No one here yet. Hold + Add to add someone.</p>':''}
+    ${p.people&&!g.buttons.length&&!editing?'<p class="pempty">No one here yet. Tap Edit page, then + Add person.</p>':''}
     <div class="grid">${g.buttons.map(b=>tile(b,g)).join('')}${editing?`<button class="tile add" data-act="addBtn" data-g="${esc(g.id)}"><span class="sym">+</span>Add button</button>`:''}</div></section>`).join('');
   $('#board').innerHTML=(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':(p.people?`<div class="newg">${hold('group',null,'Add a new group of people')}</div>`:''));
 }
@@ -584,15 +592,18 @@ function toast(msg,undo){
 function showText(t){$('#showT').textContent=t;$('#show').classList.add('on')}
 $('#show').onclick=()=>$('#show').classList.remove('on');
 let dActs={},dlgAt=0;
-function openDlg(title,body,foot,acts,mount){
+function openDlg(title,body,foot,acts,mount,tabs){
   $('#dlgT').textContent=title;$('#dlgHx').innerHTML='';$('#dlgB').innerHTML=`<div class="db">${body}</div><div class="df">${foot}</div>`;
+  $('#dlgTabs').innerHTML=(tabs||[]).map(([k,l],i)=>`<button type="button" role="tab" data-tab="${k}" class="${i?'':'on'}" aria-selected="${!i}">${l}</button>`).join('');
+  if(tabs)dlg.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==tabs[0][0]);dlg.scrollTop=0;
   if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}
   dActs={cancel:closeDlg,...acts};if(!dlg.open){dlg.showModal();dlgAt=Date.now()}if(mount)mount();
 }
 let dlgCleanup=null;
 function closeDlg(){if(dlg.open)dlg.close()}
 dlg.addEventListener('close',()=>{if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}});
-dlg.addEventListener('click',e=>{const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg&&Date.now()-dlgAt>600)closeDlg()});
+dlg.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){dlg.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===tb);x.setAttribute('aria-selected',x===tb)});dlg.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==tb.dataset.tab);dlg.scrollTop=0;return}
+  const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg&&Date.now()-dlgAt>600)closeDlg()});
 const val=id=>(document.getElementById(id)||{}).value||'';
 const swatches=(name,sel,inherit)=>`<fieldset><legend>Colour</legend><div class="sw">${inherit?`<label><input type="radio" name="${name}" value="" ${!sel?'checked':''}><i style="background:linear-gradient(135deg,var(--yellow),var(--blue))"></i>Same as group</label>`:''}${COLS.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${sel===k?'checked':''}><i class="c-${k}"></i>${n}</label>`).join('')}</div></fieldset>`;
 const picked=name=>(dlg.querySelector(`input[name=${name}]:checked`)||{}).value||'';
@@ -604,6 +615,7 @@ function askDelete(what,detail,run){
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=256,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 
 /* ---------- editors ---------- */
+function allGroups(){const out=[[S.pin,null]];S.pages.forEach(pg=>pg.groups.forEach(x=>out.push([x,pg])));return out}
 function editBtn(gid,bid){
   const p=page(),g=grp(gid);if(!g)return;const isNew=!bid;
   const orig=isNew?null:g.buttons.find(x=>x.id===bid);
@@ -653,29 +665,31 @@ function editBtn(gid,bid){
   const actVal=b.act==='page'&&b.page?'p:'+b.page:(b.act==='show'?'show':'speak');
   const pv=()=>{const el=$('#f-pv');el.className='pv c-'+(picked('bc')||g.color);el.innerHTML=img?`<img src="${img}" alt="">`:esc(val('f-sym')||'?')};
   const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)'};
+  const fg=allGroups();
   openDlg(isNew?'New button':'Edit button',
-   `<label class="f">Word on the button<input type="text" id="f-label" maxlength="40" placeholder="e.g. Tea"></label>
+   `<div class="tp" data-panel="look"><label class="f">Word on the button<input type="text" id="f-label" maxlength="40" placeholder="e.g. Tea"></label>
     <div class="row"><div class="pv" id="f-pv"></div><div style="flex:1;display:grid;gap:8px">
       <label class="f">Picture (an emoji, or a photo below)<input type="text" id="f-sym" maxlength="12"></label>
       <div class="row"><label class="sb" style="display:inline-flex;align-items:center">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label><button type="button" class="sb" data-d="noimg">Remove photo</button></div></div></div>
-    <label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
-    <label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
+    ${swatches('bc',b.color,true)}</div>
+    <div class="tp" data-panel="action" hidden><label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f">Where it goes<select id="f-grp">${fg.map(([x,pg])=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${x.id==='pin'?'Top row (always on screen)':esc(pg.name+': '+x.name)}</option>`).join('')}</select></label>
+    ${isNew?'':'<div class="row"><button type="button" class="sb" data-d="l">◀ Earlier</button><button type="button" class="sb" data-d="r">Later ▶</button></div><button type="button" class="sb dan" data-d="del">Remove this button</button>'}</div>
+    <div class="tp" data-panel="sound" hidden><label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
     <fieldset><legend>Recorded voice</legend>
       <p class="note" id="f-recst" style="margin:0"></p>
       <div class="row"><button type="button" class="sb recb pri" data-d="mic" id="f-mic">Enable microphone</button><button type="button" class="sb recb" id="f-recb">Hold to record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div>
-      <div class="cd" id="f-cd" aria-live="assertive"><b id="f-cdn"></b><span id="f-cdt"></span></div></fieldset>
-    ${swatches('bc',b.color,true)}
-    <label class="f">Where it goes<select id="f-grp"><option value="pin" ${gid==='pin'?'selected':''}>Always on screen (side column)</option>${p.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${esc(p.name)}: ${esc(x.name)}</option>`).join('')}</select></label>`,
-   `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="l" aria-label="Move earlier">◀</button><button class="sb" data-d="r" aria-label="Move later">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
+      <div class="cd" id="f-cd" aria-live="assertive"><b id="f-cdn"></b><span id="f-cdt"></span></div></fieldset></div>`,
+   `<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
    {save(){
       b.label=val('f-label').trim();b.say=val('f-say').trim();b.sym=val('f-sym').trim();b.img=img;b.color=picked('bc');
       const a=val('f-act');b.act=a.startsWith('p:')?'page':a;b.page=a.startsWith('p:')?a.slice(2):'';
       if(!b.label&&!b.sym&&!img){toast('Give the button a word, picture or photo');return}
       if(b.act==='show'&&!b.say)b.say=b.label;
       if(recChanged){b.rec=!!rec;saveRec(b.id,rec).then(render).catch(()=>toast("The recording couldn't be saved"))}
-      const tg=grp(val('f-grp'))||g;
+      const hit=fg.find(([x])=>x.id===val('f-grp')),tg=hit?hit[0]:g,tp=hit&&hit[1];
       if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else g.buttons[g.buttons.findIndex(x=>x.id===b.id)]=b;
-      save(p.id);closeDlg();render()},
+      if(tp&&tp!==p)save(tp.id);save(p.id);closeDlg();render();if(tp&&tp!==p)toast('Moved to '+tp.name)},
     noimg(){img='';pv()},l(){move(-1)},r(){move(1)},
     async mic(){
       $('#f-recst').textContent='Asking for the microphone…';
@@ -685,7 +699,7 @@ function editBtn(gid,bid){
       catch(err){autoAudio();recState(micError(err))}},
     play(){const blob=recChanged?rec:null;if(blob){if(player)player.pause();player=new Audio(URL.createObjectURL(blob));player.play().catch(()=>{})}else playRec(b.id)},
     unrec(){rec=null;recChanged=true;recState()},
-    del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
+    del(){removeBtn(g.id,b.id)}},
    ()=>{$('#f-label').value=b.label;$('#f-say').value=b.say;$('#f-sym').value=b.sym;pv();sayLbl();
      $('#f-sym').oninput=pv;$('#f-act').onchange=sayLbl;dlg.querySelectorAll('input[name=bc]').forEach(r=>r.onchange=pv);
      recState();dlgCleanup=()=>{holding=false;clearInterval(cdTimer);stopRec();dropStream();phase='idle';dlg.classList.remove('rec-hold')};
@@ -696,7 +710,7 @@ function editBtn(gid,bid){
       rb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();releaseRec()}})}
      $('#f-aud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('That audio file is too long. Keep it under a few seconds.');return}rec=f;recChanged=true;recState()};
      $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);pv()}catch(_){toast("That photo couldn't be opened")}};
-     if(isNew)$('#f-label').focus()});
+     if(isNew)$('#f-label').focus()},[['look','Look'],['sound','Sound'],['action','Action']]);
   function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+d;if(i<0||j<0||j>=g.buttons.length)return;[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
 }
 function editGroup(gid){
@@ -831,6 +845,17 @@ function addPicker(gid){
     back(a){const r=(S.removed||[])[+a.dataset.i];if(!r)return;S.removed.splice(+a.dataset.i,1);g.buttons.push(r.b);save(p.id);render();toast('Put back '+(r.b.label||r.b.sym));addPicker(gid)},
     sug(a){const n=SN[a.dataset.k];if(!n)return;g.buttons.push({id:uid(),label:n.l,sym:n.sym,say:n.say&&n.say!==n.l?n.say:'',img:n.k==='coffee'?MUG:'',color:'',act:'speak',page:''});save(p.id);render();toast('Added '+n.l);addPicker(gid)}});
 }
+let famUntil=0;
+const famOk=()=>S.settings.protect!=='pin'||Date.now()<famUntil;
+function pinPad(then){let v='';
+  const draw=()=>{$('#pinDots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<v.length?'on':''}"></i>`).join('')};
+  openDlg('Family PIN',`<p style="margin:0;text-align:center">Enter the 4-number PIN to make changes.</p><div class="pindots" id="pinDots" aria-live="polite"></div>
+    <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" class="sb" data-d="k" data-k="${k}">${k}</button>`).join('')}</div><p class="note" id="pinMsg" style="margin:0;text-align:center"></p>`,
+   `<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button>`,
+   {k(a){const k=a.dataset.k;if(k==='⌫'){v=v.slice(0,-1);draw();return}if(v.length>=4)return;v+=k;draw();
+      if(v.length===4){if(v===S.settings.pin){famUntil=Date.now()+5*60000;closeDlg();then()}else{$('#pinMsg').textContent="That PIN isn't right. Try again.";v='';setTimeout(draw,250)}}}},draw);
+}
+function gate(then){if(famOk())then();else pinPad(then)}
 function addPeopleGroup(){
   const p=page();
   openDlg('New group of people',`<label class="f">Group name<input type="text" id="f-gn" maxlength="30" placeholder="e.g. School, Work, Church, Neighbours"></label>`,
@@ -843,40 +868,40 @@ function settingsDlg(){
   const radio=(name,opts,v)=>`<div class="sw">${opts.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${v===k?'checked':''}>${n}</label>`).join('')}</div>`;
   const vopts=voices.slice().sort((a,b)=>(/^en-GB/.test(b.lang)-/^en-GB/.test(a.lang))||(/^en/.test(b.lang)-/^en/.test(a.lang))||a.name.localeCompare(b.name)).map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   openDlg('Settings',
-   `<fieldset><legend>Tapping</legend>
-     <label class="ck"><input type="checkbox" id="s-tap" ${s.speakOnTap?'checked':''}> Speak each button straight away</label>
-     <label class="ck"><input type="checkbox" id="s-bar" ${s.addToBar?'checked':''}> Build messages from several buttons (shows a message strip)</label>
-     <label class="f">Ignore a second tap for <span id="s-gv">${(+s.guard).toFixed(1)}</span> seconds<input type="range" id="s-guard" min="0" max="2" step="0.1" value="${s.guard}"></label>
-     <p class="note" style="margin:0">Stops a shaky or repeated tap speaking twice. Set to 0 to turn it off.</p></fieldset>
-    <fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
+   `<div class="tp" data-panel="display"><fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
     <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
     <fieldset><legend>Side panel (pages, Edit, Settings)</legend>${radio('sd',[['l','On the left'],['r','On the right']],s.sideLeft?'l':'r')}</fieldset>
-    <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label>
+    <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label></div>
+    <div class="tp" data-panel="speech" hidden><fieldset><legend>Tapping</legend>
+     <label class="ck"><input type="checkbox" id="s-tap" ${s.speakOnTap?'checked':''}> Speak each button straight away</label>
+     <label class="ck"><input type="checkbox" id="s-bar" ${s.addToBar?'checked':''}> Build messages from several buttons (shows a message strip)</label>
+     <label class="f"><span>Ignore a second tap for <b id="s-gv">${(+s.guard).toFixed(1)}</b> seconds</span><input type="range" id="s-guard" min="0" max="2" step="0.1" value="${s.guard}"></label>
+     <p class="note" style="margin:0">Stops a shaky or repeated tap speaking twice. Set to 0 to turn it off.</p></fieldset>
     <fieldset><legend>Voice</legend>
      ${tts?`<label class="f">Speech engine<select id="s-eng"><option value="device" ${s.engine==='device'?'selected':''}>This device's voices (fastest)</option><option value="claude" ${s.engine==='claude'?'selected':''}>Claude voice</option></select></label>`:''}
      ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
-     <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
+     <label class="f"><span>Speed: <b id="s-rv">${(+s.rate).toFixed(1)}</b>×</span><input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
-    <fieldset><legend>Smart bar</legend>
-     <label class="ck"><input type="checkbox" id="s-smart" ${s.smartOn!==false?'checked':''}> Show suggestions for what to say next</label>
-     <label class="ck"><input type="checkbox" id="s-learn" ${s.learnOn!==false?'checked':''}> Learn from what is tapped, so habits come first</label>
-     <div class="row"><button class="sb" data-d="forget">Forget what it has learned</button></div></fieldset>
     <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
     <fieldset><legend>About me card</legend>
      <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
      <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
-     <label class="f">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset>
-    <fieldset><legend>Editing</legend>
-     <label class="ck"><input type="checkbox" id="s-hold" ${s.holdMenu!==false?'checked':''}> Hold a picture for a second to change just that button</label>
-     <label class="ck"><input type="checkbox" id="s-lock" ${s.lock?'checked':''}> Lock editing: Edit must be held for a second to unlock</label></fieldset>
+     <label class="f">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset></div>
+    <div class="tp" data-panel="smart" hidden><fieldset><legend>Smart bar</legend>
+     <label class="ck"><input type="checkbox" id="s-smart" ${s.smartOn!==false?'checked':''}> Show suggestions for what to say next</label>
+     <label class="ck"><input type="checkbox" id="s-learn" ${s.learnOn!==false?'checked':''}> Learn from what is tapped, so habits come first</label>
+     <div class="row"><button class="sb" data-d="forget">Forget what it has learned</button></div></fieldset></div>
+    <div class="tp" data-panel="family" hidden><fieldset><legend>Protect Settings and Edit page</legend>${radio('pr',[['hold','Hold for a second'],['pin','4-digit PIN'],['none','No protection']],s.protect||(s.lock?'hold':'none'))}
+     <label class="f" id="s-pinw"><span>Family PIN</span><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="s-pin" autocomplete="off" placeholder="4 numbers"></label>
+     <p class="note" style="margin:0">Stops changes by accident. With a PIN, Settings and Edit page stay open for 5 minutes after it is entered.</p></fieldset>
     <fieldset><legend>Backup and restore</legend>
      <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board and its recordings are saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
      <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
      <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
      <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>
-    <p class="note" style="margin:0">Version ${APP_VERSION}</p>`,
+    <p class="note" style="margin:0">Version ${APP_VERSION}</p></div>`,
    ``,
-   {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
+   {save(){if(picked('pr')==='pin'&&val('s-pin').replace(/\D/g,'').length!==4){toast('Choose a 4-number PIN first');dlg.querySelector('[data-tab=family]').click();$('#s-pin').focus();return}S.settings={...S.settings,...read()};save(null);closeDlg();render()},
     forget(){learnt={};prev=null;try{localStorage.removeItem(LK)}catch(e){}toast('Learned suggestions cleared')},
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
       loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
@@ -887,8 +912,9 @@ function settingsDlg(){
       if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
       restoreAudio(j.audio).then(()=>render());replaceAll(j,'Board restored')},
     reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
-   ()=>{$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
-  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,sideLeft:picked('sd')==='l',holdMenu:$('#s-hold').checked,useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
+   ()=>{$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1);const pw=()=>{$('#s-pinw').hidden=picked('pr')!=='pin'};pw();dlg.querySelectorAll('input[name=pr]').forEach(r=>r.onchange=pw);$('#s-pin').value=s.pin||''},[['display','Display'],['speech','Speech'],['smart','Smart'],['family','Family']]);
+  function protRead(){const pr=picked('pr')||'hold',pin=val('s-pin').replace(/\D/g,'');return{protect:pr==='pin'&&pin.length!==4?(S.settings.protect||'hold'):pr,pin:pr==='pin'&&pin.length===4?pin:(S.settings.pin||''),lock:pr==='hold'}}
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -934,12 +960,13 @@ const ACT={
   editPage(){editPage(false)},addPage(){editPage(true)},delPage(){delPage()},resetPage(){resetPage()},
   addGroup(){editGroup(null)},editGroup(a){editGroup(a.dataset.g)},
   addBtn(a){addPicker(a.dataset.g)},
+  addperson(a){addPerson(a.dataset.g)},addpgroup(){addPeopleGroup()},
   rmb(a){removeBtn(a.dataset.g,a.dataset.b)}
 };
 const runHold=el=>{const h=el.dataset.hold;if(h==='person')addPerson(el.dataset.g);else if(h==='group')addPeopleGroup();else if(h==='settings')settingsDlg()};
 let hT=null,hEl=null,hDone=false;
 const hEnd=()=>{clearTimeout(hT);if(hEl)hEl.classList.remove('holding');hEl=null};
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||!S.settings.lock)return;hDone=false;hEl=el;el.classList.add('holding');hT=setTimeout(()=>{hDone=true;const t=hEl;hEnd();if(t)runHold(t)},1000)});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||!S.settings.lock||S.settings.protect==='pin')return;hDone=false;hEl=el;el.classList.add('holding');hT=setTimeout(()=>{hDone=true;const t=hEl;hEnd();if(t)runHold(t)},1000)});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,hEnd));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
 /* edit mode: hold a picture, then drag it to a new place in the same group */
@@ -966,16 +993,13 @@ document.addEventListener('pointerup',()=>{if(!dg)return;clearTimeout(dg.timer);
 document.addEventListener('pointercancel',()=>{if(!dg)return;clearTimeout(dg.timer);if(dg.active)dragEnd(false);else dg=null});
 let tT2=null,tEl=null,tDone=false,tX=0,tY=0;
 const tEnd=()=>{clearTimeout(tT2);if(tEl)tEl.classList.remove('pressing');tEl=null};
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('.tile[data-act=tap]');if(!el||editing||S.settings.holdMenu===false||dlg.open)return;
-  tDone=false;tEl=el;tX=e.clientX;tY=e.clientY;el.classList.add('pressing');
-  tT2=setTimeout(()=>{tDone=true;const t=tEl;tEnd();if(t){try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}quickMenu(t.dataset.g,t.dataset.b)}},1000)});
 document.addEventListener('pointermove',e=>{if(tEl&&Math.hypot(e.clientX-tX,e.clientY-tY)>12)tEnd()});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,tEnd));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 document.addEventListener('click',e=>{
   if(tDone&&e.target.closest('.tile[data-act=tap]')){tDone=false;e.stopPropagation();return}
   const h=e.target.closest('[data-hold]');
-  if(h&&!dlg.contains(h)){if(!S.settings.lock)runHold(h);else if(!hDone)toast(h.dataset.hold==='settings'?'Hold Settings for a second to open it':'Hold for a second to add');hDone=false;return}
+  if(h&&!dlg.contains(h)){if(S.settings.protect==='pin')gate(()=>runHold(h));else if(!S.settings.lock)runHold(h);else if(!hDone)toast(h.dataset.hold==='settings'?'Hold Settings for a second to open it':'Hold for a second to add');hDone=false;return}
   const a=e.target.closest('[data-act]');if(a&&!dlg.contains(a)&&ACT[a.dataset.act])ACT[a.dataset.act](a)});
 $('#said').addEventListener('click',()=>ACT.speakAll());
 $('#strip').addEventListener('click',()=>ACT.speakAll());
@@ -983,11 +1007,11 @@ $('#strip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pr
 
 /* edit button: tap, or hold when locked */
 const eb=$('#editBtn');let hold=null,held=false;
-eb.addEventListener('pointerdown',()=>{if(editing||!S.settings.lock)return;held=false;eb.classList.add('holding');hold=setTimeout(()=>{held=true;eb.classList.remove('holding');editing=true;render()},1200)});
+eb.addEventListener('pointerdown',()=>{if(editing||!S.settings.lock||S.settings.protect==='pin')return;held=false;eb.classList.add('holding');hold=setTimeout(()=>{held=true;eb.classList.remove('holding');editing=true;render()},1200)});
 const endHold=()=>{clearTimeout(hold);eb.classList.remove('holding')};
 ['pointerup','pointerleave','pointercancel'].forEach(n=>eb.addEventListener(n,endHold));
 eb.addEventListener('contextmenu',e=>e.preventDefault());
-eb.addEventListener('click',()=>{if(held){held=false;return}if(editing){editing=false;render();toast('Saved');return}if(S.settings.lock){toast('Hold Edit page for a second to change it');return}editing=true;render()});
+eb.addEventListener('click',()=>{if(held){held=false;return}if(editing){editing=false;render();toast('Saved');return}if(S.settings.protect==='pin'){gate(()=>{editing=true;render()});return}if(S.settings.lock){toast('Hold Edit page for a second to change it');return}editing=true;render()});
 
 /* ---------- sync to the person's Claude account ---------- */
 let col=null,chain=Promise.resolve(),sT,syncMsg='Saved on this device only. Download a backup file now and then.';
