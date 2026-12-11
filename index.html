@@ -173,7 +173,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (8): countdown bubble';
+const APP_VERSION='11 Dec 2026 (9): click-free recordings';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -286,6 +286,30 @@ async function loadRecs(){try{const m=await idb.all(),ids=allIds();for(const [k,
 function playRec(id){const u=S.settings.useRec!==false&&recUrls.get(id);if(!u)return false;
   try{if(synth)synth.cancel();if(player)player.pause();player=new Audio(u);player.setAttribute('playsinline','');const pr=player.play();if(pr&&pr.catch)pr.catch(()=>{});return true}catch(e){return false}}
 function say(id,t){if(!(id&&playRec(id)))speak(t)}
+/* Tidy a fresh recording: cut the tap click at the start and the release at the end, fade in and out
+   so the cut doesn't click, even out the volume, and save as a small mono WAV. Falls back to the original. */
+async function cleanRec(blob){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return blob;
+    const ac=new AC(),ab=await blob.arrayBuffer();
+    const buf=await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+    try{ac.close()}catch(e){}
+    const sr=buf.sampleRate,len=buf.length,chs=buf.numberOfChannels,mono=new Float32Array(len);
+    for(let c=0;c<chs;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/chs}
+    let a=Math.floor(.2*sr),z=len-Math.floor(.1*sr);if(z-a<.3*sr){a=0;z=len}
+    const out=16000,n=Math.floor((z-a)*out/sr),pcm=new Float32Array(n),step=sr/out;
+    for(let i=0;i<n;i++){const x=a+i*step,j=Math.floor(x),f=x-j;pcm[i]=mono[j]*(1-f)+(mono[Math.min(j+1,len-1)]||0)*f}
+    const fi=Math.floor(.015*out),fo=Math.floor(.04*out);
+    for(let i=0;i<fi&&i<n;i++)pcm[i]*=i/fi;for(let i=0;i<fo&&i<n;i++)pcm[n-1-i]*=i/fo;
+    let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(pcm[i]));
+    const g=pk>.01?Math.min(4,.89/pk):1;
+    const wav=new ArrayBuffer(44+n*2),v=new DataView(wav),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,out,true);v.setUint32(28,out*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,pcm[i]*g));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+    return new Blob([wav],{type:'audio/wav'});
+  }catch(e){return blob}
+}
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 async function withAudio(){const audio={};try{const m=await idb.all(),ids=allIds();for(const [k,v] of m)if(ids.has(k))audio[k]=await blobToData(recBlob(v))}catch(e){}return JSON.stringify({...S,audio})}
 async function restoreAudio(a){if(!a||typeof a!=='object')return;for(const k of Object.keys(a)){const d=a[k];if(typeof d==='string'&&/^data:audio\//.test(d)){try{await saveRec(k,await (await fetch(d)).blob())}catch(e){}}}}
@@ -379,8 +403,8 @@ function editBtn(gid,bid){
       for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){type=t;break}}
       mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
       mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-      mr.onstop=()=>{const t=(mr&&mr.mimeType)||type||(chunks[0]&&chunks[0].type)||'audio/mp4';mr=null;dropStream();phase='idle';
-        if(chunks.length){rec=new Blob(chunks,{type:t});recChanged=true;recState('Recorded. Tap Play to check it, then Save.')}else recState('Nothing was recorded. Hold Record and speak after the countdown.')};
+      mr.onstop=async()=>{const t=(mr&&mr.mimeType)||type||(chunks[0]&&chunks[0].type)||'audio/mp4';mr=null;dropStream();phase='idle';
+        if(chunks.length){recState('Tidying the recording…');rec=await cleanRec(new Blob(chunks,{type:t}));recChanged=true;recState('Recorded. Tap Play to check it, then Save.')}else recState('Nothing was recorded. Hold Record and speak after the countdown.')};
       mr.start(250);phase='rec';cd('●','Recording… let go to stop',true);recState();
       recTimer=setTimeout(()=>{stopRec()},10000)}
     catch(e){mr=null;dropStream();phase='idle';recState("Recording isn't supported here ("+(e&&e.name||'unknown error')+'). Use an audio file instead.')}
