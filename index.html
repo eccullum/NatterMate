@@ -160,7 +160,8 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 .cd{position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;display:none;align-items:center;justify-content:center;gap:16px;min-width:240px;padding:16px 26px;border-radius:22px;background:var(--card);border:2px solid var(--acc);box-shadow:0 12px 36px rgba(0,0,0,.3);font-weight:700;font-size:18px}
 .cd.on{display:flex}.cd b{font-size:64px;line-height:1;color:var(--acc)}.cd.live b{color:#b3261e;font-size:40px}
 .tile .tab.pc:not([aria-current]){border-color:transparent!important}.tab.pc[aria-current]{background:var(--ink)!important;color:var(--card)!important;box-shadow:inset 0 -6px 0 var(--pcol,transparent)}
-.sc.go.c-yellow{background:var(--yellow)}.sc.go.c-green{background:var(--green)}.sc.go.c-blue{background:var(--blue)}.sc.go.c-orange{background:var(--orange)}.sc.go.c-pink{background:var(--pink)}.sc.go.c-purple{background:var(--purple)}.sc.go.c-red{background:var(--red)}.sc.go{border-style:dashed;border-color:light-dark(rgba(31,42,46,.35),rgba(255,255,255,.4))}
+.sc.go.c-yellow{background:var(--yellow)}.sc.go.c-green{background:var(--green)}.sc.go.c-blue{background:var(--blue)}.sc.go.c-orange{background:var(--orange)}.sc.go.c-pink{background:var(--pink)}.sc.go.c-purple{background:var(--purple)}.sc.go.c-red{background:var(--red)}.qhint{margin:0 0 10px;padding:10px 14px;border-radius:var(--r-m);background:var(--purple);font-weight:700;font-size:18px}
+.sc.go{border-style:dashed;border-color:light-dark(rgba(31,42,46,.35),rgba(255,255,255,.4))}
 .fold{position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,light-dark(rgba(31,42,46,.38),rgba(255,255,255,.45)) 50%,transparent 50%);border-top-right-radius:var(--r-l);pointer-events:none}.editing .fold{display:none}
 .c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
 .hc .tile:not(.add){background:var(--card)!important;border:3px solid var(--ink);box-shadow:none}
@@ -267,7 +268,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (45): page shortcuts, page colours, idle reset';
+const APP_VERSION='11 Dec 2026 (46): When/Where link to pages, Items page';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -296,6 +297,9 @@ function starter(){
     P('Out & about',[
       G('Places','orange',[['Shop','🛒'],['Café','☕'],['Toilet','🚻',{say:'Where is the toilet?'}],['Home','🏠'],['Car','🚗'],['Bus','🚌']]),
       G('Out and about','green',[['Card','💳',{say:'I will pay by card'}],['How much?','💷'],['Too busy','👥'],['Sit down','🪑',{say:'I need to sit down'}],['Go home','🏠',{say:'I want to go home'}],['Help','🆘',{color:'red',say:'Please help me'}]])]),
+P('Items',[
+      G('Clothes','purple',[['Cardigan','👚'],['Coat','🧥'],['Jumper','🧶'],['Dressing gown','👘'],['Slippers','🥿'],['Shoes','👞'],['Scarf','🧣'],['Hat','👒'],['Gloves','🧤']]),
+      G('Accessories','purple',[['Glasses','👓'],['Handbag','👜'],['Purse','👛'],['Keys','🔑'],['Phone','📱'],['Watch','⌚'],['Hearing aid','🦻'],['Walking stick','🦯'],['Remote','📺']])],{items:true,color:'purple'}),
     P('Health',[
       G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🔙'],['Arm','💪'],['Leg','🦵'],['Hand','✋'],['Foot','🦶']]),
       G('How much','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎']]),
@@ -342,6 +346,7 @@ S.settings={...DEF_SET,...S.settings};
      if(i>-1){const fam=pp.groups[i];fam.name='Family';const mv=fam.buttons.filter(b=>b.label==='Friend'||b.label==='Neighbour');fam.buttons=fam.buttons.filter(b=>!mv.includes(b));
        pp.groups.splice(i+1,0,{id:uid(),name:'Friends',color:fam.color||'yellow',buttons:mv})}}
    S.mig.people=true;m=true}
+ if(!S.mig.items){if(!S.pages.some(p=>p.items||p.name==='Items')){const t=starter().pages.find(p=>p.items),i=S.pages.findIndex(p=>p.name==='Out & about');S.pages.splice(i>-1?i+1:S.pages.length,0,t)}S.mig.items=true;m=true}
  if(!S.mig.pcols){[['People','yellow'],['Food & drink','orange'],['Out & about','green'],['Health','red']].forEach(([n,c])=>{const p=S.pages.find(x=>x.name===n);if(p&&!p.color)p.color=c});S.mig.pcols=true;m=true}
  if(!S.mig.links){const pg=n=>S.pages.find(p=>p.name===n),hp=pg('Home'),fd=pg('Food & drink'),hl=pg('Health');
    const L=(gn,lab,tp)=>{const g=hp&&tp&&hp.groups.find(x=>x.name===gn),b=g&&g.buttons.find(x=>x.label===lab);if(b&&b.act!=='page'&&!b.link)b.link=tp.id};
@@ -542,7 +547,8 @@ function pageFor(b,g){if(!b.label||b.link||b.act==='page'||g&&g.id==='pin')retur
   return S.pages.find(p=>p.id!==c&&p!==S.pages[0]&&p.groups.some(x=>x.buttons.some(y=>y!==b&&norm(y.label)===k&&y.act!=='page')))||null}
 function smartAfter(b,g){if(S.settings.smartOn===false)return;const k=norm(b.label||b.sym);learn(k);
   const pg=page(),person=pg.people&&g&&g.id!=='pin'?(b.label||''):'',list=suggest(k,person),tp=pageFor(b,g);
-  if(tp)list.unshift({k:'go:'+tp.id,l:tp.name+' →',sym:'📂',say:'',img:'',id:null,go:tp.id,col:tp.color||''});showChips(list)}
+  if(qWant[k])qTargets(k).reverse().forEach(p=>{if(p.id!==cur)list.unshift({k:'go:'+p.id,l:p.name+' →',sym:'📂',say:'',img:'',id:null,go:p.id,col:p.color||''})});
+  else if(tp)list.unshift({k:'go:'+tp.id,l:tp.name+' →',sym:'📂',say:'',img:'',id:null,go:tp.id,col:tp.color||''});showChips(list)}
 function smartStart(){showChips(START().map(k=>chip(k)).filter(Boolean))}
 
 /* ---------- recorded voices (kept in IndexedDB, separate from the board) ---------- */
@@ -602,7 +608,8 @@ function renderBoard(){
   const gs=p.groups.map(g=>`<section class="grp"><h2 class="gh"><span class="gpill c-${esc(g.color)}">${esc(g.name)}</span>${p.people?hold('person',g,'Add a person to '+g.name):''}<button class="sb ge" data-act="editGroup" data-g="${esc(g.id)}">Edit group</button></h2>
     ${p.people&&!g.buttons.length&&!editing?'<p class="pempty">No one here yet. Tap Edit page, then + Add person.</p>':''}
     <div class="grid">${g.buttons.map(b=>tile(b,g)).join('')}${editing?`<button class="tile add" data-act="addBtn" data-g="${esc(g.id)}"><span class="sym">+</span>Add button</button>`:''}</div></section>`).join('');
-  $('#board').innerHTML=(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':(p.people?`<div class="newg">${hold('group',null,'Add a new group of people')}</div>`:''));
+  const qk=pq&&!editing&&qWant[pq.k].includes(p.people?'person':p.items?'item':p.groups.some(g=>/^places$/i.test(g.name))&&p!==S.pages[0]?'place':'')?pq.k:'';
+  $('#board').innerHTML=(qk?`<p class="qhint">${qk==='when'?'🕒 When…?':'📍 Where…?'} Tap ${p.people?'a person':p.items?'a thing':'a place'} to ask</p>`:'')+(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':(p.people?`<div class="newg">${hold('group',null,'Add a new group of people')}</div>`:''));
 }
 function renderPin(){
   const about=S.settings.aboutOn?'<button class="tile c-purple" data-act="about"><span class="sym">🪪</span><span class="lab">About me</span></button>':'';
@@ -980,6 +987,16 @@ let homeT=0;
 const homeGo=()=>{homeT=0;const h=S.pages[0];if(h&&!editing&&!dlg.open&&cur!==h.id)go(h.id)};
 function spoke(){clearTimeout(homeT);homeT=0;const m=S.settings.homeBack,h=S.pages[0];if(!h||m==='off'||cur===h.id)return;homeT=setTimeout(homeGo,m==='now'?1200:8000)}
 function noHome(){clearTimeout(homeT);homeT=0}
+/* When?/Where? then a person, place or item: speak the whole question */
+let pq=null,pqT=0;
+function setQ(k){clearTimeout(pqT);const had=!!pq;pq=k?{k,t:Date.now()}:null;if(had&&!k)setTimeout(renderBoard,200);if(k)pqT=setTimeout(()=>{pq=null;renderBoard()},45000)}
+const qKind=(p,g)=>!p||!g||g.id==='pin'?'':p.people?'person':p.items?'item':/^places$/i.test(g.name)&&p!==S.pages[0]?'place':'';
+const qWant={when:['person','place'],where:['person','item']};
+function qPhrase(b,g){if(!pq||b.say||!b.label)return'';const kd=qKind(page(),g);if(!qWant[pq.k].includes(kd))return'';const l=b.label,lo=l.toLowerCase();
+  if(pq.k==='where')return kd==='person'?'Where is '+l+'?':'Where '+(/[^s]s$/i.test(lo)?'are':'is')+' my '+lo+'?';
+  if(kd==='person')return'When is '+l+' coming?';
+  return'When are we '+({home:'going home',car:'going in the car',bus:'getting the bus'}[lo]||'going to the '+lo)+'?'}
+const qTargets=k=>(qWant[k]||[]).map(kd=>S.pages.find(p=>kd==='person'?p.people:kd==='item'?p.items:p!==S.pages[0]&&p.groups.some(g=>/^places$/i.test(g.name)))).filter(Boolean);
 let lastUse=Date.now();document.addEventListener('pointerdown',()=>{lastUse=Date.now()},true);
 setInterval(()=>{if(S.settings.idleHome===false||editing||dlg.open||Date.now()-lastUse<300000)return;const h=S.pages[0];lastUse=Date.now();if(h&&cur!==h.id)go(h.id);smartStart()},20000);
 document.addEventListener('pointerdown',e=>{if(!homeT)return;if(e.target.closest('.tab'))return noHome();if(S.settings.homeBack==='pause'){clearTimeout(homeT);homeT=setTimeout(homeGo,8000)}},true);
@@ -998,11 +1015,13 @@ const ACT={
     const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
     a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),180);
     if(b.act==='page'&&S.pages.some(p=>p.id===b.page))return go(b.page);
-    const t=b.say||b.label||b.sym;
+    const qp=qPhrase(b,g),qk=norm(b.label);if(qp)setQ(null);
+    const t=qp||b.say||b.label||b.sym;
     if(b.act==='show'){showText(t);say(b.id,t);return}
     last={sym:b.sym,img:b.img,t,id:b.id};
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
-    if(S.settings.speakOnTap||!S.settings.addToBar)say(b.id,t);
+    if(S.settings.speakOnTap||!S.settings.addToBar)qp?speak(t):say(b.id,t);
+    if(!qp)setQ(qWant[qk]&&!b.say?qk:null);
     smartAfter(b,g);
     renderTop();
     if(b.link&&S.pages.some(p=>p.id===b.link)&&b.link!==cur){clearTimeout(homeT);setTimeout(()=>go(b.link),350)}else if(g.id!=='pin')spoke()},
