@@ -175,8 +175,7 @@ function starter(){
   const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['',l]);
   return {v:2,updated:0,settings:{...DEF_SET},
     pin:{id:'pin',name:'Always on screen',color:'white',buttons:[
-      B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Wait','✋',{say:'Wait, please'}),B('Not sure','🤷'),
-      B('About me','🪪',{act:'show',color:'purple',say:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."})]},
+      B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Not sure','🤷',{say:"I'm not sure"}),B('Repeat','🔁',{color:'blue',say:'Say that again'})]},
     pages:[
     P('Home',[
       G('Chat','pink',[['Hello','👋'],['Thank you','🙏'],['Goodbye','👋',{say:'Goodbye'}],['Love you','❤️'],['Again','🔁',{say:'Say that again, please'}],['Slower','🐢',{say:'Slower, please'}],['Funny','😄'],['Help','🆘',{color:'red',say:'Help me, please'}]]),
@@ -206,6 +205,8 @@ let S=null;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.pages)&&j.pages.length&&j.pin)S=j}catch(e){}
 if(!S)S=starter();
 S.settings={...DEF_SET,...S.settings};
+if(S.pin&&S.pin.buttons.map(b=>b.label).join('|')==='Yes|No|Wait|Not sure|About me'){
+  const fresh=starter().pin;S.pin=fresh;try{localStorage.setItem('talkboard-v2',JSON.stringify(S))}catch(e){}}
 {let fixed=false;S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>{if(/^It starts with [A-Z]$/.test(b.say||'')&&b.say.slice(-1)===b.sym){b.say='';fixed=true}})));
  if(fixed){try{localStorage.setItem('talkboard-v2',JSON.stringify(S))}catch(e){}}}
 const BK='gmagossip-last-backup';
