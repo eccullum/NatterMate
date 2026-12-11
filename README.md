@@ -1,2 +1,13 @@
-# NatterMate
-A tap-to-talk app for when speaking is hard.
+# Nattermate
+
+A large-button, tap-to-talk communication board for people who find speaking hard. Tap a picture and one or two words are spoken aloud. Yes, No and Wait stay on screen on every page, and everything can be changed by family in a locked edit mode.
+
+This repository holds **GmaGab**, the first personal copy, which runs as a home screen web app (works offline, saves on the device).
+
+## Install on an iPad or iPhone
+
+1. Open the GitHub Pages address in **Safari**.
+2. Tap **Share → Add to Home Screen**.
+3. Open it from the new icon. It runs full screen and works offline.
+
+The board is saved only on that device. Use **Edit (hold) → Settings → Download backup file** regularly, and keep the backup somewhere safe.

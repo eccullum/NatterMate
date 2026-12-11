@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GmaGab</title>
+<meta name="claude:search" content="A large-button communication board for adults who find it hard to speak: tap a picture and one or two words are spoken aloud. Yes, No and Wait stay on screen on every page, and an About me card explains to others. Every button, photo, page and setting can be changed by a family member in a locked edit mode. Also known as an AAC app, speech aid or communication book, laid out for tablets with a phone layout for out and about.">
+<meta name="theme-color" content="#0E5E63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GmaGab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, dignified, grown-up; nothing childish, nothing that rushes
+   IDEA: a personal communication book of photo cards, with Yes/No/Wait always within reach of the right hand
+   PICTURE: the board itself — big picture tiles, one or two words each, a large "last said" line above
+   COLOUR and TYPE: white or deep slate ground, navy ink, soft key colours; Atkinson Hyperlegible (built for low vision)
+   LAYOUT: tablet = board + right-hand column of always-on buttons; phone = board + bottom row; edit tools only for carers */
+:root{color-scheme:light dark;--bg:light-dark(#F5F7F6,#10181a);--card:light-dark(#fff,#1a212a);--ink:light-dark(#1F2A2E,#eef4f3);--mut:light-dark(#566375,#9aa8b6);--line:light-dark(#d3dae2,#2e3844);--acc:light-dark(#0E5E63,#7FC8C4);--accInk:light-dark(#fff,#0b1626);
+--yellow:light-dark(#fde58f,#574a15);--green:light-dark(#c3e8ae,#25461d);--blue:light-dark(#b8dafc,#183c60);--orange:light-dark(#fdcc9b,#5c3616);--pink:light-dark(#f9cbe0,#5a2440);--purple:light-dark(#ddd0fb,#3b2d5e);--red:light-dark(#f8a9a9,#631f1f);--white:light-dark(#ffffff,#25303c);--bs:136px;--ls:19px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;gap:10px;padding:10px max(2vw,10px);background:var(--card);border-bottom:1px solid var(--line)}
+.said{flex:1;display:flex;align-items:center;gap:14px;min-height:84px;padding:8px 16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);text-align:start;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.1}
+.said .s{font-size:1.3em;line-height:1;flex:none}.said img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.said .t{overflow-wrap:anywhere}.said.empty{color:var(--mut);font-size:20px;font-weight:400}
+.strip{flex:1;display:flex;gap:6px;align-items:center;overflow-x:auto;min-height:84px;padding:6px 10px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer}
+.strip:empty::before{content:"Tap buttons to build a message";color:var(--mut)}
+.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;padding:4px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.chip .s{font-size:28px;line-height:1.1;height:32px;display:grid;place-items:center}.chip img{width:32px;height:32px;object-fit:cover;border-radius:5px}
+.chip .l{font-size:15px;font-weight:700;white-space:nowrap}
+.acts{display:flex;gap:6px}
+.ab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:74px;min-height:84px;border:0;border-radius:16px;background:var(--bg);font-size:14px;font-weight:700}
+.ab.pri{background:var(--acc);color:var(--accInk);width:92px}
+.ab:active{transform:scale(.96)}
+.nostrip .sonly{display:none}.strip-on .said,.nostrip .strip{display:none}
+@media(max-width:640px){.top{flex-direction:column;gap:8px}.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ab,.ab.pri{width:auto;min-height:52px;flex-direction:row;gap:6px}.said,.strip{min-height:64px}.said img{width:48px;height:48px}}
+</style>
+<header class="top">
+  <button class="said empty" id="said" aria-label="Last thing said. Tap to say it again"><span class="t">Tap a picture to speak</span></button>
+  <div class="strip" id="strip" role="button" tabindex="0" aria-label="Message. Tap to speak it"></div>
+  <div class="acts">
+    <button class="ab pri" data-act="speakAll"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span id="speakLbl">Again</span></button>
+    <button class="ab" data-act="show"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Show</button>
+    <button class="ab sonly" data-act="back"><svg class="i" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m17 9-6 6M11 9l6 6"/></svg>Delete</button>
+    <button class="ab sonly" data-act="clear"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Clear</button>
+  </div>
+</header>
+
+<style>
+.nav{display:flex;align-items:center;gap:8px;padding:8px max(2vw,10px);border-bottom:1px solid var(--line);background:var(--card)}
+.tabs{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:700;font-size:18px;white-space:nowrap}
+.tab[aria-current=page]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tab.new{border-style:dashed;color:var(--acc)}
+.tool{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:700;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.tool.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.tool .fill{position:absolute;inset:0;background:var(--acc);opacity:.3;transform:scaleX(0);transform-origin:left}
+.tool.holding .fill{transform:scaleX(1);transition:transform 1.2s linear}
+@media(max-width:640px){.tool span.t{display:none}.tab{min-height:48px;padding:0 16px;font-size:17px}}
+</style>
+<nav class="nav">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <button class="tool" id="editBtn" aria-pressed="false"><span class="fill"></span><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span class="t">Edit</span></button>
+</nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
+.ebar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:light-dark(#e3ecff,#172a48)}
+.editing .ebar{display:flex}.ebar p{margin:0;flex:1 1 240px}
+.grp{margin-bottom:20px}
+.gh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.ge{display:none;margin-left:auto}.editing .ge{display:inline-flex}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--bs),1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:var(--bs);padding:8px 6px;border-radius:18px;border:2px solid rgba(0,0,0,.08);box-shadow:0 3px 0 rgba(0,0,0,.14);font-weight:700;font-size:var(--ls);line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.tile .sym{font-size:calc(var(--bs)*.42);line-height:1;height:calc(var(--bs)*.5);display:grid;place-items:center}
+.tile img{height:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
+.tile .fold{position:absolute;top:0;right:0;width:24px;height:24px;background:linear-gradient(225deg,var(--ink) 50%,transparent 50%);border-top-right-radius:16px;opacity:.5}
+.c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
+.hc .tile:not(.add){background:var(--card)!important;border:3px solid var(--ink);box-shadow:none}
+.editing .tile:not(.add){outline:2px dashed var(--mut);outline-offset:-7px}
+.tile.add{background:transparent;border:2px dashed var(--acc);box-shadow:none;color:var(--acc);font-size:16px}
+.addg{width:100%;min-height:56px;border:2px dashed var(--acc);border-radius:14px;background:transparent;color:var(--acc);font-weight:700}
+.empty{padding:40px 16px;text-align:center;color:var(--mut)}
+.note{color:var(--mut);font-size:15px;margin:6px 0 0}
+.sb{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.sb.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.sb.dan{color:light-dark(#b3261e,#ff8a80)}
+aside{display:flex;flex-direction:column;gap:10px;width:calc(var(--bs)*1.05 + 24px);padding:14px 12px;overflow-y:auto;background:var(--card);border-left:1px solid var(--line)}
+aside .tile{min-height:calc(var(--bs)*.85);flex:none}
+aside .tile .sym{font-size:calc(var(--bs)*.32);height:calc(var(--bs)*.36)}
+aside .ph{margin:0;font-size:13px;color:var(--mut);text-align:center;display:none}.editing aside .ph{display:block}
+@media(max-width:759px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ aside{flex-direction:row;width:auto;padding:8px 10px;overflow-x:auto;overflow-y:hidden;border-left:0;border-top:1px solid var(--line)}
+ aside .tile{flex:1 0 76px;min-height:76px;font-size:15px;padding:6px 4px;gap:2px}aside .tile .sym{font-size:30px;height:34px}
+ .editing aside .ph{display:none}}
+</style>
+<div class="wrap">
+<main id="main">
+  <div class="ebar"><p><b>Editing.</b> Tap any button to change it, or use the + tiles. Yes, No and the other buttons in the side column are edited the same way.</p><button class="sb" data-act="settings">Settings</button><button class="sb" data-act="editPage">Page settings</button><button class="sb pri" data-act="done">Done</button></div>
+  <div id="board"></div>
+  <p class="note" id="starterNote">Starter board: hold Edit for a second to change any word, picture, colour or page.</p>
+</main>
+<aside id="pin" aria-label="Always on screen"></aside>
+</div>
+
+<style>
+dialog{width:min(580px,94vw);max-height:90dvh;border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,15,20,.55)}
+.dh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+.dh h3{margin:0;font-size:21px}
+.db{padding:16px 18px;display:grid;gap:14px}
+.db label.f{display:grid;gap:4px;font-weight:700}
+.db input[type=text],.db select,.db textarea{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400}
+.db textarea{min-height:90px}
+.db textarea.mono{min-height:110px;font-family:ui-monospace,monospace;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pv{width:80px;height:80px;border-radius:14px;display:grid;place-items:center;font-size:44px;border:2px solid var(--line);flex:none}
+.pv img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw label{display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 12px 4px 6px;border-radius:999px;border:2px solid var(--line);font-size:15px;cursor:pointer}
+.sw label:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.sw input{position:absolute;opacity:0}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.ck input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.df{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 18px}
+.df .sp{flex:1}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}legend{font-weight:700;padding:0;margin-bottom:4px}
+.show{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:6vw;background:var(--card);font-size:clamp(34px,7vw,96px);font-weight:700;line-height:1.15;text-align:center;text-wrap:balance;cursor:pointer}
+.show.on{display:grid}
+.show small{display:block;font-size:17px;font-weight:400;color:var(--mut);margin-top:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:700;z-index:60;max-width:92vw}
+.toast.on{display:flex}.toast button{border:0;border-radius:8px;min-height:40px;padding:0 12px;background:var(--card);color:var(--ink);font-weight:700}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgB"></div></dialog>
+<div class="show" id="show" role="button" aria-label="Close"><div><span id="showT"></span><small>Tap anywhere to close</small></div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
+const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false};
+const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
+
+/* ---------- starter board ---------- */
+function starter(){
+  const B=(label,sym,x={})=>({id:uid(),label,sym,say:'',img:'',color:'',act:'speak',page:'',...x});
+  const G=(name,color,list)=>({id:uid(),name,color,buttons:list.map(a=>B(...a))});
+  const P=(name,groups)=>({id:uid(),name,groups});
+  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>[ '',l,{say:'It starts with '+l}]);
+  return {v:2,updated:0,settings:{...DEF_SET},
+    pin:{id:'pin',name:'Always on screen',color:'white',buttons:[
+      B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Wait','✋',{say:'Wait, please'}),B('Not sure','🤷'),
+      B('About me','🪪',{act:'show',color:'purple',say:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."})]},
+    pages:[
+    P('Home',[
+      G('Chat','pink',[['Hello','👋'],['Thank you','🙏'],['Goodbye','👋',{say:'Goodbye'}],['Love you','❤️'],['Again','🔁',{say:'Say that again, please'}],['Slower','🐢',{say:'Slower, please'}],['Funny','😄'],['Help','🆘',{color:'red',say:'Help me, please'}]]),
+      G('I want','orange',[['Tea','🍵'],['Water','💧'],['Toilet','🚻'],['Food','🍽️'],['Sit down','🪑'],['Bed','🛏️'],['TV','📺'],['Glasses','👓']]),
+      G('I feel','blue',[['Good','🙂'],['Tired','😴'],['Pain','🤕'],['Cold','🥶'],['Hot','🥵'],['Sad','😢'],['Fed up','😤'],['Worried','😟']])]),
+    P('People',[
+      G('Family and friends','yellow',[['Son','👨'],['Daughter','👩'],['Grandson','🧑'],['Granddaughter','👧'],['Friend','🧑‍🤝‍🧑'],['Neighbour','🏡']]),
+      G('Visitors','yellow',[['Doctor','🩺'],['Nurse','🧑‍⚕️'],['Carer','🤝'],['Phone call','📞',{say:'Can you phone them?'}]])]),
+    P('Food & drink',[
+      G('Drinks','orange',[['Tea','🍵'],['Coffee','☕'],['Water','💧'],['Juice','🧃'],['Milk','🥛']]),
+      G('Food','orange',[['Toast','🍞'],['Soup','🥣'],['Sandwich','🥪'],['Biscuit','🍪'],['Cake','🍰'],['Fruit','🍎'],['Dinner','🍲']]),
+      G('More or less','blue',[['More','➕'],['Enough','✋'],['Too hot','🔥'],['Lovely','😋'],['Not nice','😖']])]),
+    P('Out & about',[
+      G('Places','orange',[['Shop','🛒'],['Café','☕'],['Toilet','🚻',{say:'Where is the toilet?'}],['Home','🏠'],['Car','🚗'],['Bus','🚌']]),
+      G('Out and about','green',[['Card','💳',{say:'I will pay by card'}],['How much?','💷'],['Too busy','👥'],['Sit down','🪑',{say:'I need to sit down'}],['Go home','🏠',{say:'I want to go home'}],['Help','🆘',{color:'red',say:'Please help me'}]])]),
+    P('Health',[
+      G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🔙'],['Arm','💪'],['Leg','🦵'],['Hand','✋'],['Foot','🦶']]),
+      G('How much','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎']]),
+      G('Medicine','white',[['Tablets','💊'],['Doctor','🩺'],['Dizzy','💫'],['Feel sick','🤢']])]),
+    P('Letters',[G('It starts with…','white',abc)])
+  ]};
+}
+
+/* ---------- state + local storage ---------- */
+const LS='talkboard-v2';/* Nattermate, personal copy: GmaGab */
+let S=null;
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.pages)&&j.pages.length&&j.pin)S=j}catch(e){}
+if(!S)S=starter();
+S.settings={...DEF_SET,...S.settings};
+let cur=S.pages[0].id,editing=false,bar=[],undoSnap=null,last=null,lastTap=0;
+const dirty=new Set(),gone=new Set();
+const page=()=>S.pages.find(p=>p.id===cur)||S.pages[0];
+const grp=gid=>gid==='pin'?S.pin:page().groups.find(x=>x.id===gid);
+function save(pid,all){
+  S.updated=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('This device is out of space. Try smaller photos.')}
+  if(all)S.pages.forEach(p=>dirty.add(p.id));else if(pid)dirty.add(pid);
+  queueSync();
+}
+
+/* ---------- speech ---------- */
+const synth=window.speechSynthesis;let tts=null,voices=[];
+function loadVoices(){try{voices=synth?synth.getVoices():[]}catch(e){voices=[]}}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function devSpeak(t,st){
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;
+    const v=voices.find(x=>x.voiceURI===st.voice)||voices.find(x=>x.lang==='en-GB')||voices.find(x=>/^en/.test(x.lang));
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';synth.speak(u);return true}catch(e){return false}
+}
+function speak(t,st=S.settings){
+  t=String(t||'').trim();if(!t)return;
+  if(tts&&(st.engine==='claude'||!synth)){tts.speak(t,{rate:Math.min(1.5,Math.max(.7,st.rate))}).catch(()=>{if(!synth||!devSpeak(t,st))showText(t)});return}
+  if(!synth||!devSpeak(t,st))showText(t);
+}
+
+/* ---------- render ---------- */
+const sym=b=>{const im=safeImg(b.img);return im?`<img src="${im}" alt="">`:esc(b.sym)};
+const tile=(b,g)=>`<button class="tile c-${esc(b.color||g.color)}" data-act="tap" data-g="${esc(g.id)}" data-b="${esc(b.id)}"><span class="sym">${sym(b)}</span>${b.label?`<span class="lab">${esc(b.label)}</span>`:''}${b.act==='page'?'<span class="fold"></span>':''}</button>`;
+function renderTabs(){
+  $('#tabs').innerHTML=S.pages.map(p=>`<button class="tab" role="tab" data-act="page" data-p="${esc(p.id)}" ${p.id===page().id?'aria-current="page" aria-selected="true"':''}>${esc(p.name)}</button>`).join('')+(editing?'<button class="tab new" data-act="addPage">+ Page</button>':'');
+  const a=$('#tabs [aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function renderBoard(){
+  const p=page();
+  const gs=p.groups.map(g=>`<section class="grp"><h2 class="gh"><span class="dot c-${esc(g.color)}"></span>${esc(g.name)}<button class="sb ge" data-act="editGroup" data-g="${esc(g.id)}">Edit group</button></h2>
+    <div class="grid">${g.buttons.map(b=>tile(b,g)).join('')}${editing?`<button class="tile add" data-act="addBtn" data-g="${esc(g.id)}"><span class="sym">+</span>Add button</button>`:''}</div></section>`).join('');
+  $('#board').innerHTML=(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':'');
+}
+function renderPin(){
+  $('#pin').innerHTML='<p class="ph">Always on screen</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
+  $('#pin').hidden=!S.pin.buttons.length&&!editing;
+}
+function renderTop(){
+  const s=$('#said');s.classList.toggle('empty',!last);
+  s.innerHTML=last?`<span class="s">${sym(last)}</span><span class="t">${esc(last.t)}</span>`:'<span class="t">Tap a picture to speak</span>';
+  $('#strip').innerHTML=bar.map(b=>`<span class="chip"><span class="s">${sym(b)}</span><span class="l">${esc(b.label||b.sym)}</span></span>`).join('');
+  $('#strip').scrollLeft=1e6;$('#speakLbl').textContent=S.settings.addToBar?'Speak':'Again';
+}
+function render(){
+  const st=S.settings,r=document.documentElement.style;
+  r.setProperty('--bs',(SIZES[st.size]||136)+'px');r.setProperty('--ls',(LABELS[st.label]||19)+'px');
+  const c=document.body.classList;c.toggle('editing',editing);c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
+  $('#editBtn').classList.toggle('on',editing);$('#editBtn').setAttribute('aria-pressed',editing);
+  $('#starterNote').hidden=S.updated>0;
+  renderTabs();renderBoard();renderPin();renderTop();
+}
+
+/* ---------- small UI helpers ---------- */
+let tT;
+function toast(msg,undo){
+  $('#toastT').textContent=msg;const b=$('#toastB');b.hidden=!undo;b.onclick=()=>{undo();$('#toast').classList.remove('on')};
+  $('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000);
+}
+function showText(t){$('#showT').textContent=t;$('#show').classList.add('on')}
+$('#show').onclick=()=>$('#show').classList.remove('on');
+const dlg=$('#dlg');let dActs={};
+function openDlg(title,body,foot,acts,mount){
+  $('#dlgT').textContent=title;$('#dlgB').innerHTML=`<div class="db">${body}</div><div class="df">${foot}</div>`;
+  dActs={cancel:closeDlg,...acts};if(!dlg.open)dlg.showModal();if(mount)mount();
+}
+function closeDlg(){if(dlg.open)dlg.close()}
+dlg.addEventListener('click',e=>{const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg)closeDlg()});
+const val=id=>(document.getElementById(id)||{}).value||'';
+const swatches=(name,sel,inherit)=>`<fieldset><legend>Colour</legend><div class="sw">${inherit?`<label><input type="radio" name="${name}" value="" ${!sel?'checked':''}><i style="background:linear-gradient(135deg,var(--yellow),var(--blue))"></i>Same as group</label>`:''}${COLS.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${sel===k?'checked':''}><i class="c-${k}"></i>${n}</label>`).join('')}</div></fieldset>`;
+const picked=name=>(dlg.querySelector(`input[name=${name}]:checked`)||{}).value||'';
+function snapshot(){undoSnap=JSON.stringify(S)}
+function restoreSnap(){if(!undoSnap)return;const old=S.pages.map(p=>p.id);S=JSON.parse(undoSnap);old.forEach(id=>{if(!S.pages.some(p=>p.id===id))gone.add(id)});if(!S.pages.some(p=>p.id===cur))cur=S.pages[0].id;save(null,true);render()}
+function askDelete(what,detail,run){
+  openDlg(`Delete ${what}?`,`<p style="margin:0">${detail}</p>`,`<button class="sb" data-d="cancel">Keep it</button><button class="sb pri" data-d="yes">Delete</button>`,{yes(){snapshot();run();closeDlg();render();toast(`Deleted ${what}`,restoreSnap)}});
+}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=256,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+
+/* ---------- editors ---------- */
+function editBtn(gid,bid){
+  const p=page(),g=grp(gid);if(!g)return;const isNew=!bid;
+  const orig=isNew?null:g.buttons.find(x=>x.id===bid);
+  const b=orig?{...orig}:{id:uid(),label:'',sym:'',say:'',img:'',color:'',act:'speak',page:''};
+  let img=safeImg(b.img);
+  const actVal=b.act==='page'&&b.page?'p:'+b.page:(b.act==='show'?'show':'speak');
+  const pv=()=>{const el=$('#f-pv');el.className='pv c-'+(picked('bc')||g.color);el.innerHTML=img?`<img src="${img}" alt="">`:esc(val('f-sym')||'?')};
+  const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)'};
+  openDlg(isNew?'New button':'Edit button',
+   `<label class="f">Word on the button<input type="text" id="f-label" maxlength="40" placeholder="e.g. Tea"></label>
+    <div class="row"><div class="pv" id="f-pv"></div><div style="flex:1;display:grid;gap:8px">
+      <label class="f">Picture (an emoji, or a photo below)<input type="text" id="f-sym" maxlength="12"></label>
+      <div class="row"><label class="sb" style="display:inline-flex;align-items:center">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label><button type="button" class="sb" data-d="noimg">Remove photo</button></div></div></div>
+    <label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
+    ${swatches('bc',b.color,true)}
+    <label class="f">Where it goes<select id="f-grp"><option value="pin" ${gid==='pin'?'selected':''}>Always on screen (side column)</option>${p.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${esc(p.name)}: ${esc(x.name)}</option>`).join('')}</select></label>`,
+   `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="l" aria-label="Move earlier">◀</button><button class="sb" data-d="r" aria-label="Move later">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
+   {save(){
+      b.label=val('f-label').trim();b.say=val('f-say').trim();b.sym=val('f-sym').trim();b.img=img;b.color=picked('bc');
+      const a=val('f-act');b.act=a.startsWith('p:')?'page':a;b.page=a.startsWith('p:')?a.slice(2):'';
+      if(!b.label&&!b.sym&&!img){toast('Give the button a word, picture or photo');return}
+      if(b.act==='show'&&!b.say)b.say=b.label;
+      const tg=grp(val('f-grp'))||g;
+      if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else g.buttons[g.buttons.findIndex(x=>x.id===b.id)]=b;
+      save(p.id);closeDlg();render()},
+    noimg(){img='';pv()},l(){move(-1)},r(){move(1)},
+    del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
+   ()=>{$('#f-label').value=b.label;$('#f-say').value=b.say;$('#f-sym').value=b.sym;pv();sayLbl();
+     $('#f-sym').oninput=pv;$('#f-act').onchange=sayLbl;dlg.querySelectorAll('input[name=bc]').forEach(r=>r.onchange=pv);
+     $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);pv()}catch(_){toast("That photo couldn't be opened")}};
+     if(isNew)$('#f-label').focus()});
+  function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+d;if(i<0||j<0||j>=g.buttons.length)return;[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
+}
+function editGroup(gid){
+  const p=page(),g=p.groups.find(x=>x.id===gid),isNew=!g;
+  openDlg(isNew?'New group':'Edit group',`<label class="f">Group name<input type="text" id="f-gn" placeholder="e.g. Snacks"></label>${swatches('gc',g?g.color:'white',false)}`,
+   `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="u" aria-label="Move up">▲</button><button class="sb" data-d="dn" aria-label="Move down">▼</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
+   {save(){const n=val('f-gn').trim()||'New group',c=picked('gc')||'white';if(isNew)p.groups.push({id:uid(),name:n,color:c,buttons:[]});else{g.name=n;g.color=c}save(p.id);closeDlg();render()},
+    u(){mv(-1)},dn(){mv(1)},
+    del(){askDelete('group',`“${esc(g.name)}” and its ${g.buttons.length} button${g.buttons.length===1?'':'s'} will be removed.`,()=>{p.groups=p.groups.filter(x=>x.id!==g.id);save(p.id)})}},
+   ()=>{$('#f-gn').value=g?g.name:'';$('#f-gn').focus()});
+  function mv(d){const i=p.groups.indexOf(g),j=i+d;if(j<0||j>=p.groups.length)return;[p.groups[i],p.groups[j]]=[p.groups[j],p.groups[i]];save(p.id);render();toast(d<0?'Moved up':'Moved down')}
+}
+function editPage(isNew){
+  const p=isNew?null:page();
+  openDlg(isNew?'New page':'Page settings',`<label class="f">Page name<input type="text" id="f-pn" placeholder="e.g. Garden"></label>`,
+   `${isNew?'':'<button class="sb dan" data-d="del">Delete page</button><button class="sb" data-d="l" aria-label="Move left">◀</button><button class="sb" data-d="r" aria-label="Move right">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
+   {save(){const n=val('f-pn').trim()||'New page';if(isNew){const np={id:uid(),name:n,groups:[{id:uid(),name:'Words',color:'white',buttons:[]}]};S.pages.push(np);cur=np.id;save(np.id)}else{p.name=n;save(p.id)}closeDlg();render()},
+    l(){mv(-1)},r(){mv(1)},
+    del(){if(S.pages.length<2){toast('The board needs at least one page');return}askDelete('page',`“${esc(p.name)}” and everything on it will be removed.`,()=>{
+      S.pages=S.pages.filter(x=>x.id!==p.id);gone.add(p.id);
+      const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}};
+      S.pages.forEach(x=>x.groups.forEach(g=>g.buttons.forEach(b=>unlink(b,x.id))));S.pin.buttons.forEach(b=>unlink(b));
+      cur=S.pages[0].id;save(null)})}},
+   ()=>{$('#f-pn').value=p?p.name:'';$('#f-pn').focus()});
+  function mv(d){const i=S.pages.indexOf(p),j=i+d;if(j<0||j>=S.pages.length)return;[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];save(null);render()}
+}
+function settingsDlg(){
+  const s=S.settings;
+  const radio=(name,opts,v)=>`<div class="sw">${opts.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${v===k?'checked':''}>${n}</label>`).join('')}</div>`;
+  const vopts=voices.slice().sort((a,b)=>(/^en-GB/.test(b.lang)-/^en-GB/.test(a.lang))||(/^en/.test(b.lang)-/^en/.test(a.lang))||a.name.localeCompare(b.name)).map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  openDlg('Settings',
+   `<fieldset><legend>Tapping</legend>
+     <label class="ck"><input type="checkbox" id="s-tap" ${s.speakOnTap?'checked':''}> Speak each button straight away</label>
+     <label class="ck"><input type="checkbox" id="s-bar" ${s.addToBar?'checked':''}> Build messages from several buttons (shows a message strip)</label>
+     <label class="f">Ignore a second tap for <span id="s-gv">${(+s.guard).toFixed(1)}</span> seconds<input type="range" id="s-guard" min="0" max="2" step="0.1" value="${s.guard}"></label>
+     <p class="note" style="margin:0">Stops a shaky or repeated tap speaking twice. Set to 0 to turn it off.</p></fieldset>
+    <fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
+    <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
+    <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label>
+    <fieldset><legend>Voice</legend>
+     ${tts?`<label class="f">Speech engine<select id="s-eng"><option value="device" ${s.engine==='device'?'selected':''}>This device's voices (fastest)</option><option value="claude" ${s.engine==='claude'?'selected':''}>Claude voice</option></select></label>`:''}
+     ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
+     <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
+     <div class="row"><button class="sb" data-d="test">Test voice</button></div></fieldset>
+    <fieldset><legend>Editing</legend><label class="ck"><input type="checkbox" id="s-lock" ${s.lock?'checked':''}> Lock editing: Edit must be held for a second to unlock</label></fieldset>
+    <fieldset><legend>Backup and restore</legend>
+     <p class="note" style="margin:0">Copy the board to keep a backup or move it to another account. Paste a backup below to restore it.</p>
+     <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
+     <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
+     <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>`,
+   `<span class="sp"></span><button class="sb pri" data-d="save">Done</button>`,
+   {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
+    test(){speak('Hello, this is my voice.',{...S.settings,...read()})},
+    dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagab-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+    async copy(){const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
+    restore(){let j;try{j=JSON.parse(val('s-json'))}catch(e){toast("That doesn't look like a backup");return}
+      if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
+      replaceAll(j,'Board restored')},
+    reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
+   ()=>{$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked}}
+}
+function replaceAll(n,msg){
+  if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
+  S={v:2,updated:0,settings:{...DEF_SET,...n.settings},pin:n.pin,pages:n.pages};
+  cur=S.pages[0].id;bar=[];last=null;save(null,true);if(msg){closeDlg();render();toast(msg,restoreSnap)}
+}
+
+/* ---------- actions ---------- */
+function go(pid){cur=pid;renderTabs();renderBoard();$('#main').scrollTop=0}
+const ACT={
+  page(a){go(a.dataset.p)},
+  tap(a){
+    const g=grp(a.dataset.g),b=g&&g.buttons.find(x=>x.id===a.dataset.b);if(!b)return;
+    if(editing)return editBtn(g.id,b.id);
+    const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
+    a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),180);
+    if(b.act==='page'&&S.pages.some(p=>p.id===b.page))return go(b.page);
+    const t=b.say||b.label||b.sym;
+    if(b.act==='show'){showText(t);speak(t);return}
+    last={sym:b.sym,img:b.img,t};
+    if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
+    if(S.settings.speakOnTap||!S.settings.addToBar)speak(t);
+    renderTop()},
+  speakAll(){
+    if(S.settings.addToBar){const t=bar.map(b=>b.say||b.label).join(' ');t?speak(t):toast('Tap some pictures first')}
+    else last?speak(last.t):toast('Tap a picture first')},
+  show(){const t=S.settings.addToBar?bar.map(b=>b.say||b.label).join(' '):(last&&last.t);t?showText(t):toast('Tap a picture first')},
+  back(){bar.pop();renderTop()},
+  clear(){bar=[];renderTop()},
+  settings:settingsDlg,
+  done(){editing=false;render()},
+  editPage(){editPage(false)},addPage(){editPage(true)},
+  addGroup(){editGroup(null)},editGroup(a){editGroup(a.dataset.g)},
+  addBtn(a){editBtn(a.dataset.g,null)}
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&!dlg.contains(a)&&ACT[a.dataset.act])ACT[a.dataset.act](a)});
+$('#said').addEventListener('click',()=>ACT.speakAll());
+$('#strip').addEventListener('click',()=>ACT.speakAll());
+$('#strip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.speakAll()}});
+
+/* edit button: tap, or hold when locked */
+const eb=$('#editBtn');let hold=null,held=false;
+eb.addEventListener('pointerdown',()=>{if(editing||!S.settings.lock)return;held=false;eb.classList.add('holding');hold=setTimeout(()=>{held=true;eb.classList.remove('holding');editing=true;render()},1200)});
+const endHold=()=>{clearTimeout(hold);eb.classList.remove('holding')};
+['pointerup','pointerleave','pointercancel'].forEach(n=>eb.addEventListener(n,endHold));
+eb.addEventListener('contextmenu',e=>e.preventDefault());
+eb.addEventListener('click',()=>{if(editing){editing=false;render();return}if(S.settings.lock){if(!held)toast('Hold Edit for a second to change the board');held=false;return}editing=true;render()});
+
+/* ---------- sync to the person's Claude account ---------- */
+let col=null,chain=Promise.resolve(),sT,syncMsg='Saved on this device only. Download a backup file now and then.';
+function setSync(m){syncMsg=m;const el=$('#s-sync');if(el)el.textContent=m}
+function queueSync(){if(!col)return;clearTimeout(sT);sT=setTimeout(()=>{chain=chain.then(sync)},800)}
+async function sync(){
+  const d=[...dirty],x=[...gone];dirty.clear();gone.clear();
+  try{
+    for(const id of d){const p=S.pages.find(q=>q.id===id);if(p)await col.doc('q-'+id).set({json:JSON.stringify(p)})}
+    for(const id of x){if(!S.pages.some(q=>q.id===id))await col.doc('q-'+id).delete()}
+    await col.doc('meta2').set({order:S.pages.map(p=>p.id),settings:JSON.stringify(S.settings),pin:JSON.stringify(S.pin),updated:S.updated});
+    setSync('Saved on this device and synced to your account.');
+  }catch(e){d.forEach(i=>dirty.add(i));x.forEach(i=>gone.add(i));setSync("Saved on this device. Couldn't sync to your account just now.")}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
