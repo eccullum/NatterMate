@@ -1,6 +1,6 @@
 # Nattermate
 
-A large-button, tap-to-talk communication board for people who find speaking hard. Tap a picture and one or two words are spoken aloud. Yes, No and Wait stay on screen on every page, and everything can be changed by family in a locked edit mode.
+A large-button, tap-to-talk communication board for people who find speaking hard. Tap a picture and one or two words are spoken aloud. Yes, No, Not sure, Repeat and Help stay on screen on every page, and everything can be changed by family in a locked edit mode.
 
 This repository holds **GmaGossip**, the first personal copy, which runs as a home screen web app (works offline, saves on the device).
 

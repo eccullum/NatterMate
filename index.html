@@ -182,7 +182,7 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 #cap{position:absolute;z-index:30;left:max(2vw,10px);right:max(2vw,10px);top:10px;padding:14px 18px;border-radius:var(--r-l);background:var(--ink);color:var(--card);font-weight:700;font-size:clamp(22px,4.5vw,34px);line-height:1.2;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
 #cap.on{opacity:1;transform:none}#cap.warn{background:#B3261E;color:#fff;font-size:clamp(17px,3.4vw,22px)}#cap .w{display:block;margin-top:6px;font-size:.6em;font-weight:700;opacity:.95}
 @media(min-width:641px) and (max-width:900px){body .quick .tile{flex-direction:column;gap:4px;padding:6px 4px;font-size:17px}body .quick .tile .sym{font-size:34px}body .quick .tile img{width:38px;height:38px}}
-.editing .quick .tile .rm{top:-8px;right:-8px;width:36px;height:36px;font-size:20px}.editing .quick .tile .rm::before{inset:5px}
+.editing .quick .tile .rm{top:-10px;right:-10px;width:32px;height:32px;font-size:16px}.editing .quick .tile .rm::before{inset:7px}
 @media(max-width:640px){.editing .quick .tile{font-size:12px}.editing .quick .tile .sym{font-size:22px}}
 #spell{display:flex;align-items:center;gap:8px;margin:0 0 10px}#spell[hidden]{display:none}
 #spell .sw2{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;padding:0 16px;border-radius:var(--r-m);background:var(--card);border:2px solid var(--line);font-weight:700;font-size:30px;letter-spacing:.12em;overflow:hidden;white-space:nowrap}
@@ -191,6 +191,7 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 .editing #spell{display:none}@media(max-width:640px){#spell{flex-wrap:wrap;gap:6px}#spell .sw2{flex:1 0 100%;min-height:52px;font-size:26px}#spell .sb{flex:1;min-height:48px;font-size:18px}}
 .emo{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.emo .eb{flex:none;width:52px;height:52px;border-radius:var(--r-s);border:2px solid var(--line);background:var(--card);font-size:30px;display:grid;place-items:center;padding:0}.emo .eb:active{background:var(--acc);border-color:var(--acc)}
 .smart .eh b{margin-right:4px}.smart .eh>span{display:inline-block;margin-right:14px;white-space:nowrap;font-weight:700}
+.setup .sj{display:flex;gap:10px;align-items:flex-start;width:100%;padding:6px 4px;border:0;background:none;color:inherit;text-align:left;font:inherit;border-radius:var(--r-s);cursor:pointer}.setup .sj:active{background:var(--bg)}.setup .sj>span:nth-child(2){flex:1}.setup .go{color:var(--acc);font-size:22px;font-weight:700;align-self:center}
 .setup ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.setup li{display:flex;gap:10px;align-items:flex-start}.setup li b{display:block}.setup li small{display:block;color:var(--mut);font-size:14px}
 .setup .ti{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ctl);display:grid;place-items:center;font-weight:700;margin-top:1px}.setup li.ok .ti{background:var(--acc);border-color:var(--acc);color:var(--accInk)}.setup li.ok b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.7}
 .ptools{flex-direction:column;gap:6px!important;margin-bottom:12px!important;padding:8px 10px 10px;border:2px solid var(--line);border-radius:var(--r-m);background:var(--card)}.pth{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.ptr{display:flex;gap:6px}.ptools .sb[hidden]{display:none}.ptools .sb{flex:1 1 auto;min-height:40px;padding:0 6px;font-size:15px;white-space:nowrap}@media(max-width:640px){.ptools .sb{font-size:14px;padding:0 4px}}
@@ -206,6 +207,9 @@ body .tile.add,body .quick .tile.add{border:2px dashed var(--acc)!important;box-
 .tour{position:fixed;inset:0;z-index:250}.tour .thl{position:fixed;border-radius:var(--r-m);box-shadow:0 0 0 9999px rgba(10,16,18,.72);border:3px solid #fff;pointer-events:none;transition:all .25s}.tour .thl[hidden]{display:block!important;width:0;height:0;left:50%;top:50%}
 .tour .tcard{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:16px 18px;border-radius:var(--r-l);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35)}.tour .tcard b{font-size:19px}.tour .tcard p{margin:6px 0 12px;font-size:17px;line-height:1.4}.tour .row{display:flex;gap:8px}.tour .sp{flex:1}.tour [hidden]{display:none}
 @media(max-width:640px){.dtabs button{font-size:15px;padding:0 3px}}
+.sb.red{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
+label.f[hidden]{display:none!important}
+#starterNote{padding:0 16px}
 .qhint{margin:0 0 10px;padding:10px 14px;border-radius:var(--r-m);background:var(--purple);font-weight:700;font-size:18px}
 .sc.go{border-style:dashed;border-color:light-dark(rgba(31,42,46,.35),rgba(255,255,255,.4))}
 .fold{position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,light-dark(rgba(31,42,46,.38),rgba(255,255,255,.45)) 50%,transparent 50%);border-top-right-radius:var(--r-l);pointer-events:none}.editing .fold{display:none}
@@ -228,8 +232,8 @@ body .tile.add,body .quick .tile.add{border:2px dashed var(--acc)!important;box-
 /* side column: Edit, then the pages, stacked; scrolls up and down only */
 .side{display:flex;flex-direction:column;gap:8px;width:clamp(128px,15vw,170px);padding:10px 8px;overflow-y:auto;overflow-x:hidden;background:var(--card);border-left:1px solid var(--line)}
 .side .tool{justify-content:center;width:100%;padding:4px 5px;gap:4px;font-size:14px;line-height:1.1;text-align:start}
-.tool.holding .fill{transform:scaleX(1);transition:transform 1s linear}
-#setBtn .dot-due{display:none;position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#b3261e}#setBtn.due .dot-due{display:block}
+.tool.holding .fill{transform:scaleX(1);transition:transform 1.2s linear}
+#setBtn .dot-due{display:none;position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#E8A33D}#setBtn.due .dot-due{display:block}
 .editing #setBtn{visibility:hidden}
 .side .tabs{display:flex;flex-direction:column;gap:8px;overflow:visible}
 .side .tab{width:100%;min-height:58px;padding:6px 10px;border-radius:14px;white-space:normal;line-height:1.15;text-align:center;font-size:17px}
@@ -314,8 +318,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','Yellow'],['green','Green'],['blue','Blue'],['orange','Orange'],['pink','Pink'],['purple','Purple'],['red','Red'],['white','White']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,topRow:true,protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (66): clearer Help list; About me message only when on';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,topRow:true,protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
+const APP_VERSION='11 Dec 2026 (67): Impeccable fixes: safe restore/reset, settings guard, core feelings';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -332,7 +336,7 @@ function starter(){
     P('Home',[
       G('Chat','pink',[['Hello','👋'],['How are you?','😊'],['Thank you','🙏'],['Love you','❤️',{say:'I love you'}],['When?','🕒'],['Where?','📍'],['Goodbye','🚶',{say:'Goodbye'}]]),
       G('I want','orange',[['Water','💧'],['Food','🍽️'],['Tea','🫖'],['Coffee','☕',{img:MUG}],['Bed','🛏️'],['TV','📺'],['Shower','🚿'],['Brush teeth','🪥']]),
-      G('I feel','blue',[['Good','🙂'],['Tired','😴'],['Pain','🤕'],['Cold','🥶'],['Hot','🥵'],['Sad','😢'],['Fed up','😤'],['Worried','😟']])]),
+      G('I feel','blue',[['Good','🙂'],['Not good','🙁',{say:"I don't feel good"}],['Tired','😴'],['Pain','🤕']])]),
     P('People',[
       G('Family','yellow',[['Son','👨'],['Daughter','👩'],['Grandson','🧑'],['Granddaughter','👧']]),
       G('Friends','yellow',[['Friend','🧑‍🤝‍🧑'],['Neighbour','🏡']]),
@@ -348,7 +352,7 @@ P('Items',[
       G('Clothes','purple',[['Cardigan','👚'],['Coat','🧥'],['Jumper','🧶'],['Dressing gown','👘'],['Slippers','🥿'],['Shoes','👞'],['Scarf','🧣'],['Hat','👒'],['Gloves','🧤']]),
       G('Accessories','purple',[['Glasses','👓'],['Handbag','👜'],['Purse','👛'],['Keys','🔑'],['Phone','📱'],['Watch','⌚'],['Hearing aid','🦻'],['Walking stick','🦯'],['Remote','📺']])],{items:true,color:'purple'}),
     P('Health',[
-      G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🧍'],['Arm','💪'],['Leg','🦵'],['Hand','🫱'],['Foot','🦶']]),
+      G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🧍'],['Arm','💪'],['Leg','🦵'],['Hand','🤚'],['Foot','🦶']]),
       G('How much','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎']]),
       G('Medicine','white',[['Tablets','💊'],['Doctor','🩺'],['Dizzy','💫'],['Feel sick','🤮']])]),
     P('Letters',[G('It starts with…','white',abc)],{letters:true})
@@ -393,6 +397,13 @@ S.settings={...DEF_SET,...S.settings};
      if(i>-1){const fam=pp.groups[i];fam.name='Family';const mv=fam.buttons.filter(b=>b.label==='Friend'||b.label==='Neighbour');fam.buttons=fam.buttons.filter(b=>!mv.includes(b));
        pp.groups.splice(i+1,0,{id:uid(),name:'Friends',color:fam.color||'yellow',buttons:mv})}}
    S.mig.people=true;m=true}
+ if(!S.mig.feel1){const hp=S.pages.find(p=>p.name==='Home'),g=hp&&hp.groups.find(x=>x.name==='I feel');
+   if(g){const stock={Cold:'🥶',Hot:'🥵',Sad:'😢','Fed up':'😤',Worried:'😟'},plain=b=>stock[b.label]===b.sym&&!b.img&&!b.rec&&!b.say&&!b.ctx;
+     const gone=g.buttons.filter(plain);g.buttons=g.buttons.filter(b=>!plain(b));
+     if(!g.buttons.some(b=>b.label==='Not good')){const i=g.buttons.findIndex(b=>b.label==='Good');g.buttons.splice(i>-1?i+1:0,0,{id:uid(),label:'Not good',sym:'🙁',say:"I don't feel good",img:'',color:'',act:'speak',page:''})}
+     if(gone.length)S.removed=gone.map(b=>({b,gid:g.id,pid:hp.id,at:Date.now()})).concat(S.removed||[]).slice(0,200)}
+   S.mig.feel1=true;m=true}
+ if(!S.mig.emoji3){S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>{if(!b.img&&b.label==='Hand'&&b.sym==='🫱')b.sym='🤚'})));S.mig.emoji3=true;m=true}
  if(!S.mig.emoji2){S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>{if(b.img)return;if(b.label==='Goodbye'&&b.sym==='👋')b.sym='🚶';if(b.label==='Go home'&&b.sym==='🏠')b.sym='🏡'})));S.mig.emoji2=true;m=true}
  if(!S.mig.emoji1){const fix={Back:['🔙','🧍'],Hand:['✋','🫱'],'Feel sick':['🤢','🤮']},hp=S.pages.find(p=>p.name==='Health');if(hp)hp.groups.forEach(g=>g.buttons.forEach(b=>{const f=fix[b.label];if(f&&b.sym===f[0]&&!b.img)b.sym=f[1]}));S.mig.emoji1=true;m=true}
  if(!S.mig.places){const p=S.pages.find(x=>x.name==='Out & about');if(p)p.name='Places';const l=S.pages.find(x=>x.name==='Letters');if(l)l.letters=true;S.mig.places=true;m=true}
@@ -412,12 +423,12 @@ const lastBk=()=>{try{return +localStorage.getItem(BK)||0}catch(e){return 0}};
 function markBk(){try{localStorage.setItem(BK,String(Date.now()))}catch(e){}render()}
 function setupList(){const pp=S.pages.find(p=>p.people),pl=S.pages.find(p=>p.groups.some(g=>/^places$/i.test(g.name))),all=[];S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>all.push(b))));
   const stock=new Set(['Son','Daughter','Grandson','Granddaughter','Friend','Neighbour','Doctor','Nurse','Carer','Phone call']);
-  return[[!!(pp&&pp.groups.some(g=>g.buttons.some(b=>!stock.has(b.label)))),'Put in real names on People','Tap Edit page on People, then tap each person'],
-    [!!(pp&&pp.groups.some(g=>g.buttons.some(b=>b.img)))||!!(pl&&pl.groups.some(g=>g.buttons.some(b=>b.img))),'Add photos of people and places','In the button editor, Take or choose a photo'],
-    [all.some(b=>b.rec)||S.pin.buttons.some(b=>b.rec),'Record a family voice (optional)','In the button editor, Sound tab, Hold to record'],
-    [!!S.settings.aboutOn,'Turn on About me (optional)','Below: Show an About me button'],
+  return[[!!(pp&&pp.groups.some(g=>g.buttons.some(b=>!stock.has(b.label)))),'Put in real names on People','Opens People ready to edit: tap each person'],
+    [!!(pp&&pp.groups.some(g=>g.buttons.some(b=>b.img)))||!!(pl&&pl.groups.some(g=>g.buttons.some(b=>b.img))),'Add photos of people and places','Opens People ready to edit: tap a person, then Change profile picture'],
+    [all.some(b=>b.rec)||S.pin.buttons.some(b=>b.rec),'Record a family voice (optional)','Opens People ready to edit: tap a person, then the Sound tab'],
+    [!!S.settings.aboutOn,'Turn on About me (optional)','Settings, Speech: Show an About me button'],
     [matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,'Add GmaGossip to the Home Screen','In Safari: Share, then Add to Home Screen'],
-    [!!lastBk(),'Download a backup','Below: Download backup file, and keep it safe']]}
+    [!!lastBk(),'Download a backup','Further down this tab: Download backup file']]}
 const INFO={rec:'Hold the button, wait for 3, 2, 1, then speak and let go. Her button will play your recording instead of the computer voice. Turn recordings off for everyone in Settings, Speech.',
   link:'After she taps the button and it speaks, the app opens the page you pick. Food on Home works like this. The button gets a small folded corner so she can tell.',
   ctx:'One per line. A topic like school or holiday becomes a question (How was school?). A whole question ending in ? is used as written. They come up in the smart bar when she taps this person.',
@@ -441,6 +452,7 @@ function tour(){let i=0;const ov=document.createElement('div');ov.className='tou
     const r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;if(r){hl.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;hl.hidden=false}else hl.hidden=true;
     c.style.top='';c.style.bottom='';const ch=c.offsetHeight+28;if(!r)c.style.top='30%';else if(innerHeight-r.bottom>=ch)c.style.top=(r.bottom+14)+'px';else if(r.top>=ch)c.style.bottom=(innerHeight-r.top+14)+'px';else c.style.bottom='24px'};
   ov.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='skip'||(a==='next'&&i===TOUR.length-1)){ov.remove();sbArm();return}i+=a==='next'?1:-1;show()};show()}
+const ABOUT_T="My name is ___. I understand everything, but I find it hard to speak. Please give me time. If I need help, please call ___ on ___.";
 function bkText(){const t=lastBk();if(!t)return 'Not backed up yet.';const d=Math.floor((Date.now()-t)/864e5);return 'Last backed up '+(d<1?'today':d===1?'yesterday':d+' days ago')+' ('+new Date(t).toLocaleDateString('en-GB')+').'}
 let cur=S.pages[0].id,editing=false,bar=[],undoSnap=null,last=null,lastTap=0;
 const dirty=new Set(),gone=new Set();
@@ -569,8 +581,8 @@ N('coming back','🗓️','When are you coming back?',['tomorrow','next week','s
 N('tomorrow','📅','Tomorrow?',['love you','goodbye']);N('next week','📅','Next week?',['love you','goodbye']);
 N('love you','❤️','I love you',['goodbye','thank you','coming back']);
 N('thank you','🙏','Thank you',['love you','goodbye']);N('goodbye','🚶','Goodbye',['love you','coming back']);
-N('tired','😴',"I'm tired",['bed','sit down','leave me alone']);N('leave me alone','🚪','Please leave me alone for a bit',['later']);
-N('pain','🤕',"I'm in pain",['head','back','tummy','a little','a lot','tablets']);
+N('tired','😴',"I'm tired",['bed','sit down','leave me alone','not good']);N('leave me alone','🚪','Please leave me alone for a bit',['later']);
+N('pain','🤕',"I'm in pain",['head','back','tummy','a little','a lot','tablets','not good']);
 N('head','🧠','My head hurts',['a little','a lot','tablets']);N('back','🧍','My back hurts',['a little','a lot','tablets']);N('tummy','🤢','My tummy hurts',['a little','a lot','tablets']);
 N('a lot','‼️','A lot',['tablets','doctor','help me']);N('tablets','💊','Can I have my tablets?',['water','thank you']);N('doctor','🩺','I need the doctor',['help me']);
 N('cold','🥶',"I'm cold",['blanket','cardigan','heating up']);N('blanket','🛋️','Can I have a blanket?',['thank you']);N('cardigan','🧥','Can I have my cardigan?',['thank you']);N('heating up','🌡️','Turn the heating up, please',['thank you']);
@@ -587,7 +599,7 @@ N('when','🕒','When?',()=>[...people().map(b=>dyn('when:'+norm(b.label),b.labe
 N('where','📍','Where?',()=>[...people().map(b=>dyn('where:'+norm(b.label),"Where's "+b.label+'?',b.img?'':(b.sym||'👤'),'Where is '+b.label+'?',b)),
   dyn('where:phone','My phone','📱','Where is my phone?'),dyn('where:that','That?','👉','Where is that?'),
   dyn('where:glasses','Glasses','👓','Where are my glasses?'),dyn('where:remote','Remote','📺','Where is the remote?')]);
-N('good','🙂','I feel good',['how are you','thank you']);N('happy','😀',"I'm happy",['love you','thank you']);N('sad','😢','I feel sad',['help me','sit down','love you']);
+N('good','🙂','I feel good',['happy','how are you','thank you','not good']);N('not good','🙁',"I don't feel good",['pain','tired','sad','worried','cold','hot','fed up','lonely','scared','bored','feel sick']);N('feel sick','🤢','I feel sick',['help','water','lie down']);N('lie down','🛏️','I want to lie down',['thank you']);N('happy','😀',"I'm happy",['love you','thank you']);N('sad','😢','I feel sad',['help me','sit down','love you']);
 N('worried','😟',"I'm worried",['help me','where']);N('fed up','😤',"I'm fed up",['tv','leave me alone']);N('bored','🥱',"I'm bored",['tv','news','quiz show']);
 N('lonely','🫂',"I'm lonely",['coming back','love you']);N('scared','😨',"I'm scared",['help me']);
 N('juice','🧃','Some juice, please',['cold water','thank you']);N('hot chocolate','☕','A hot chocolate, please',['biscuit','thank you']);N('squash','🥤','Some squash, please',['thank you']);
@@ -638,6 +650,7 @@ function ctxChips(b){return String(b.ctx||'').split(/\n|,/).map(x=>x.trim()).fil
 function smartAfter(b,g){if(S.settings.smartOn===false)return;const k=norm(b.label||b.sym);learn(k);
   const pg=page(),person=pg.people&&g&&g.id!=='pin'?(b.label||''):'',list=suggest(k,person),tp=pageFor(b,g);
   if(person&&b.ctx)list.unshift(...ctxChips(b));
+  if(k==='not good'){const hp=S.pages.find(p=>p.name==='Health');if(hp&&hp.id!==cur)list.unshift({k:'go:'+hp.id,l:hp.name+' →',sym:'📂',say:'',img:'',id:null,go:hp.id,col:hp.color||''})}
   if(qWant[k])qTargets(k).reverse().forEach(p=>{if(p.id!==cur)list.unshift({k:'go:'+p.id,l:p.name+' →',sym:'📂',say:'',img:'',id:null,go:p.id,col:p.color||''})});
   else if(tp)list.unshift({k:'go:'+tp.id,l:tp.name+' →',sym:'📂',say:'',img:'',id:null,go:tp.id,col:tp.color||''});showChips(list)}
 function smartStart(){showChips(START().map(k=>chip(k)).filter(Boolean))}
@@ -704,7 +717,7 @@ function renderBoard(){
   $('#board').innerHTML=(qk?`<p class="qhint">${qk==='when'?'🕒 When…?':'📍 Where…?'} Tap ${p.people?'a person':p.items?'a thing':'a place'} to ask</p>`:'')+(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':(p.people?`<div class="newg">${hold('group',null,'Add a new group of people')}</div>`:''));
 }
 function renderPin(){
-  const about=S.settings.aboutOn?'<button class="tile c-purple" data-act="about"><span class="sym">🪪</span><span class="lab">About me</span></button>':'';
+  const about=S.settings.aboutOn&&(S.settings.aboutText||'').trim()?'<button class="tile c-purple" data-act="about"><span class="sym">🪪</span><span class="lab">About me</span></button>':'';
   $('#pin').innerHTML='<p class="ph">Always on screen</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+about+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
   $('#pin').hidden=!S.pin.buttons.length&&!about&&!editing;
 }
@@ -763,17 +776,18 @@ let dlgCleanup=null;
 function closeDlg(){if(dlg.open)dlg.close()}
 dlg.addEventListener('close',()=>{if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}});
 dlg.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){dlg.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===tb);x.setAttribute('aria-selected',x===tb)});dlg.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==tb.dataset.tab);dlg.scrollTop=0;return}
-  const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg&&Date.now()-dlgAt>600)closeDlg()});
+  const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg&&Date.now()-dlgAt>600)(dActs.cancel||closeDlg)()});
+dlg.addEventListener('cancel',e=>{if(dActs.cancel&&dActs.cancel!==closeDlg){e.preventDefault();dActs.cancel()}});
 const val=id=>(document.getElementById(id)||{}).value||'';
 const swatches=(name,sel,inherit)=>`<fieldset><legend>Colour</legend><div class="sw">${inherit?`<label><input type="radio" name="${name}" value="" ${!sel?'checked':''}><i style="background:linear-gradient(135deg,var(--yellow),var(--blue))"></i>Same as group</label>`:''}${COLS.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${sel===k?'checked':''}><i class="c-${k}"></i>${n}</label>`).join('')}</div></fieldset>`;
 const picked=name=>(dlg.querySelector(`input[name=${name}]:checked`)||{}).value||'';
 function snapshot(){undoSnap=JSON.stringify(S)}
 function restoreSnap(){if(!undoSnap)return;const old=S.pages.map(p=>p.id);S=JSON.parse(undoSnap);old.forEach(id=>{if(!S.pages.some(p=>p.id===id))gone.add(id)});if(!S.pages.some(p=>p.id===cur))cur=S.pages[0].id;save(null,true);render()}
 function askDelete(what,detail,run){
-  openDlg(`Delete ${what}?`,`<p style="margin:0">${detail}</p>`,`<button class="sb" data-d="cancel">Keep it</button><button class="sb pri" data-d="yes">Delete</button>`,{yes(){snapshot();run();closeDlg();render();toast(`Deleted ${what}`,restoreSnap)}});
+  openDlg(`Delete ${what}?`,`<p style="margin:0">${detail}</p>`,`<button class="sb" data-d="cancel">Keep it</button><span class="sp"></span><button class="sb red" data-d="yes">Delete</button>`,{yes(){snapshot();run();closeDlg();render();toast(`Deleted ${what}`,restoreSnap)}});
 }
 /* Crop a new photo: drag to move, pinch or slider to zoom, saved as a small square */
-const EMO="👋|hello hi wave bye goodbye;🙋|hello hi me raise hand;🚶|goodbye leave walk going go out;🙏|thank you thanks please pray;❤️|love heart like;😘|kiss love;🤗|hug cuddle;👍|yes good ok like thumbs up better;👎|no bad dislike thumbs down worse;✅|yes correct done tick;❌|no wrong cross stop;🤷|not sure dunno maybe shrug;🔁|repeat again say that again;🆘|help emergency sos;✋|stop enough wait hand;🫱|hand;🤚|wait hand stop;☝️|one wait minute;👉|that this there point;👀|look see watch;👂|hear listen ear;🗣️|talk speak say;🤫|quiet shh;💤|sleep tired nap;😊|happy smile how are you nice;🙂|good fine ok;😀|happy joy;😂|funny laugh;😢|sad cry upset;😭|very sad crying;😟|worried anxious;😨|scared frightened afraid;😤|fed up cross annoyed angry;😠|angry cross;😴|tired sleepy;🥱|bored yawn tired;😕|confused;🤔|thinking think wonder;😋|lovely tasty yum delicious;😖|not nice yuck horrible;🥶|cold freezing;🥵|hot warm sweaty;🤕|pain hurt injured;🤢|tummy sick nausea;🤮|sick vomit;💫|dizzy;🤧|cold sneeze tissue;🧠|head brain;🫀|chest heart;🦵|leg knee;🦶|foot feet;💪|arm strong;🧍|back body stand;👁️|eye eyes see;🦷|teeth tooth dentist;👄|mouth lips;🫁|breathe breathing lungs;💊|tablets medicine pills;💉|injection jab;🩹|plaster cut;🩺|doctor gp;🧑‍⚕️|nurse;🏥|hospital;🌡️|temperature heating thermometer;🦯|walking stick cane;🦽|wheelchair;🦻|hearing aid deaf;👓|glasses specs;🚻|toilet loo bathroom;🚽|toilet loo;🚿|shower wash;🛁|bath wash;🪥|brush teeth toothbrush;🧼|soap wash hands;💇|hair haircut hairdresser;💅|nails;🛏️|bed sleep bedroom;🪑|sit down chair seat;🛋️|sofa settee lounge blanket;🪟|window;🚪|door leave alone;💡|light lamp;🌀|fan;📺|tv television telly remote;📻|radio;📰|news paper newspaper;📖|book read;✏️|write pen pencil;📱|phone mobile;📞|phone call ring;✉️|letter post mail;📷|photo camera picture;🖼️|picture photo frame;🎵|music song;🎶|sing music;🧩|puzzle jigsaw;🃏|cards game;🎲|game dice;🧶|knitting wool jumper;🌸|flowers garden;🌳|tree park garden;🏡|garden home house go home;🏠|home house;⛪|church;🛒|shop shopping supermarket;☕|coffee cafe hot drink;🍵|tea green tea;🫖|tea teapot cuppa;🥛|milk;💧|water drink;🧃|juice;🥤|squash drink;🍺|beer pub;🍷|wine;🍞|bread toast;🥣|soup cereal porridge bowl;🥪|sandwich lunch;🍪|biscuit cookie snack;🍰|cake;🍎|apple fruit;🍌|banana fruit;🍊|orange fruit;🍓|strawberry fruit;🥚|egg;🥓|bacon breakfast;🍳|breakfast fried egg cook;🧀|cheese;🍲|dinner stew casserole;🥘|dinner meal;🍽️|food meal eat plate;🥔|potato jacket potato;🐟|fish;🍗|chicken;🥧|pie;🍫|chocolate;🍦|ice cream;🍮|pudding dessert custard;🧂|salt sugar;🍯|honey;🥗|salad;🍝|pasta spaghetti;🍕|pizza;🍟|chips;🥕|carrot vegetables veg;🔥|too hot hot fire;❄️|cold snow;☀️|sunny sun morning weather;🌧️|rain raining weather;☂️|umbrella rain;🌙|night evening bedtime;🕒|when time clock;⏰|alarm time wake up;📅|day date calendar;🗓️|coming back appointment calendar;⏳|wait later soon;📍|where place;🚗|car drive;🚌|bus;🚕|taxi;🚆|train;✈️|holiday plane;🛍️|shopping bags;💳|card pay;💷|money pounds how much;👛|purse;👜|handbag bag;🔑|keys key;⌚|watch time;🧥|coat jacket;👚|cardigan top blouse;👕|t-shirt top;👖|trousers jeans;👗|dress;👘|dressing gown robe;🥿|slippers;👞|shoes;🧣|scarf;👒|hat;🧢|cap hat;🧤|gloves;🧦|socks;🩲|pants underwear;👨|son man dad;👩|daughter woman mum;🧑|grandson person;👧|granddaughter girl;👦|boy grandson;👴|grandad old man husband;👵|nan gran grandma old woman;👶|baby;👫|couple friends;🧑‍🤝‍🧑|friend friends;🏘️|neighbour neighbours;🤝|carer help meet;🐕|dog;🐈|cat;🐦|bird;👤|person someone;🪪|about me id card;➕|more;➖|less;🤏|a little bit small;‼️|a lot very;❓|question what;🔊|louder loud volume;🔈|quieter quiet;🌊|weak water sea;🚫|no not none;🙅|no thank you no;👌|ok fine perfect;🎉|party celebrate birthday;🎂|birthday cake;🎁|present gift".split(';').map(r=>{const[e,k]=r.split('|');return{e,k}});
+const EMO="👋|hello hi wave bye goodbye;🙋|hello hi me raise hand;🚶|goodbye leave walk going go out;🙏|thank you thanks please pray;❤️|love heart like;😘|kiss love;🤗|hug cuddle;👍|yes good ok like thumbs up better;👎|no bad dislike thumbs down worse;✅|yes correct done tick;❌|no wrong cross stop;🤷|not sure dunno maybe shrug;🔁|repeat again say that again;🆘|help emergency sos;✋|stop enough wait hand;🤚|hand wait stop;☝️|one wait minute;👉|that this there point;👀|look see watch;👂|hear listen ear;🗣️|talk speak say;🤫|quiet shh;💤|sleep tired nap;😊|happy smile how are you nice;🙂|good fine ok;😀|happy joy;😂|funny laugh;😢|sad cry upset;😭|very sad crying;😟|worried anxious;😨|scared frightened afraid;😤|fed up cross annoyed angry;😠|angry cross;😴|tired sleepy;🥱|bored yawn tired;😕|confused;🤔|thinking think wonder;😋|lovely tasty yum delicious;😖|not nice yuck horrible;🥶|cold freezing;🥵|hot warm sweaty;🤕|pain hurt injured;🤢|tummy sick nausea;🤮|sick vomit;💫|dizzy;🤧|cold sneeze tissue;🧠|head brain;🫀|chest heart;🦵|leg knee;🦶|foot feet;💪|arm strong;🧍|back body stand;👁️|eye eyes see;🦷|teeth tooth dentist;👄|mouth lips;🫁|breathe breathing lungs;💊|tablets medicine pills;💉|injection jab;🩹|plaster cut;🩺|doctor gp;🧑‍⚕️|nurse;🏥|hospital;🌡️|temperature heating thermometer;🦯|walking stick cane;🦽|wheelchair;🦻|hearing aid deaf;👓|glasses specs;🚻|toilet loo bathroom;🚽|toilet loo;🚿|shower wash;🛁|bath wash;🪥|brush teeth toothbrush;🧼|soap wash hands;💇|hair haircut hairdresser;💅|nails;🛏️|bed sleep bedroom;🪑|sit down chair seat;🛋️|sofa settee lounge blanket;🪟|window;🚪|door leave alone;💡|light lamp;🌀|fan;📺|tv television telly remote;📻|radio;📰|news paper newspaper;📖|book read;✏️|write pen pencil;📱|phone mobile;📞|phone call ring;✉️|letter post mail;📷|photo camera picture;🖼️|picture photo frame;🎵|music song;🎶|sing music;🧩|puzzle jigsaw;🃏|cards game;🎲|game dice;🧶|knitting wool jumper;🌸|flowers garden;🌳|tree park garden;🏡|garden home house go home;🏠|home house;⛪|church;🛒|shop shopping supermarket;☕|coffee cafe hot drink;🍵|tea green tea;🫖|tea teapot cuppa;🥛|milk;💧|water drink;🧃|juice;🥤|squash drink;🍺|beer pub;🍷|wine;🍞|bread toast;🥣|soup cereal porridge bowl;🥪|sandwich lunch;🍪|biscuit cookie snack;🍰|cake;🍎|apple fruit;🍌|banana fruit;🍊|orange fruit;🍓|strawberry fruit;🥚|egg;🥓|bacon breakfast;🍳|breakfast fried egg cook;🧀|cheese;🍲|dinner stew casserole;🥘|dinner meal;🍽️|food meal eat plate;🥔|potato jacket potato;🐟|fish;🍗|chicken;🥧|pie;🍫|chocolate;🍦|ice cream;🍮|pudding dessert custard;🧂|salt sugar;🍯|honey;🥗|salad;🍝|pasta spaghetti;🍕|pizza;🍟|chips;🥕|carrot vegetables veg;🔥|too hot hot fire;❄️|cold snow;☀️|sunny sun morning weather;🌧️|rain raining weather;☂️|umbrella rain;🌙|night evening bedtime;🕒|when time clock;⏰|alarm time wake up;📅|day date calendar;🗓️|coming back appointment calendar;⏳|wait later soon;📍|where place;🚗|car drive;🚌|bus;🚕|taxi;🚆|train;✈️|holiday plane;🛍️|shopping bags;💳|card pay;💷|money pounds how much;👛|purse;👜|handbag bag;🔑|keys key;⌚|watch time;🧥|coat jacket;👚|cardigan top blouse;👕|t-shirt top;👖|trousers jeans;👗|dress;👘|dressing gown robe;🥿|slippers;👞|shoes;🧣|scarf;👒|hat;🧢|cap hat;🧤|gloves;🧦|socks;🩲|pants underwear;👨|son man dad;👩|daughter woman mum;🧑|grandson person;👧|granddaughter girl;👦|boy grandson;👴|grandad old man husband;👵|nan gran grandma old woman;👶|baby;👫|couple friends;🧑‍🤝‍🧑|friend friends;🏘️|neighbour neighbours;🤝|carer help meet;🐕|dog;🐈|cat;🐦|bird;👤|person someone;🪪|about me id card;➕|more;➖|less;🤏|a little bit small;‼️|a lot very;❓|question what;🔊|louder loud volume;🔈|quieter quiet;🌊|weak water sea;🚫|no not none;🙅|no thank you no;👌|ok fine perfect;🎉|party celebrate birthday;🎂|birthday cake;🎁|present gift".split(';').map(r=>{const[e,k]=r.split('|');return{e,k}});
 function emoFind(q){q=norm(q);if(!q)return EMO.slice(0,40);const w=q.split(' ');const ex=EMO.filter(x=>(' '+x.k+' ').includes(' '+q+' ')),pre=EMO.filter(x=>w.every(t=>x.k.split(' ').some(y=>y.startsWith(t)))),sub=EMO.filter(x=>x.k.includes(q));return ex.concat(pre,sub).filter((x,i,a)=>a.indexOf(x)===i).slice(0,40)}
 function cropPhoto(file,name){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};
@@ -805,7 +819,7 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 /* ---------- editors ---------- */
 function allGroups(){const out=[[S.pin,null]];S.pages.forEach(pg=>pg.groups.forEach(x=>out.push([x,pg])));return out}
 function editBtn(gid,bid){
-  const p=page(),g=grp(gid);if(!g)return;const isNew=!bid;
+  const p=page(),g=grp(gid);if(!g)return;const isNew=!bid;let mvBy=0;
   const orig=isNew?null:g.buttons.find(x=>x.id===bid);
   const b=orig?{...orig}:{id:uid(),label:'',sym:'',say:'',img:'',color:'',act:'speak',page:''};
   let img=safeImg(b.img);
@@ -881,7 +895,7 @@ function editBtn(gid,bid){
       if(b.act==='show'&&!b.say)b.say=b.label;
       if(recChanged){b.rec=!!rec;saveRec(b.id,rec).then(render).catch(()=>toast("The recording couldn't be saved"))}
       const hit=fg.find(([x])=>x.id===val('f-grp')),tg=hit?hit[0]:g,tp=hit&&hit[1];
-      if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else g.buttons[g.buttons.findIndex(x=>x.id===b.id)]=b;
+      if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else{const i=g.buttons.findIndex(x=>x.id===b.id);g.buttons[i]=b;if(mvBy){const j=Math.max(0,Math.min(g.buttons.length-1,i+mvBy));g.buttons.splice(i,1);g.buttons.splice(j,0,b)}}
       if(tp&&tp!==p)save(tp.id);save(p.id);closeDlg();render();if(tp&&tp!==p)toast('Moved to '+tp.name)},
     noimg(){img='';$('#f-noimg').hidden=true;pv()},l(){move(-1)},r(){move(1)},
     async mic(){
@@ -905,7 +919,7 @@ function editBtn(gid,bid){
      $('#f-aud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('That audio file is too long. Keep it under a few seconds.');return}rec=f;recChanged=true;recState()};
      $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-label'));if(c){img=c;$('#f-noimg').hidden=false;pv()}}catch(_){toast("That photo couldn't be opened")}};
      if(isNew)$('#f-label').focus()},[['look','Look'],['sound','Sound'],['action','Action']]);
-  function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+d;if(i<0||j<0||j>=g.buttons.length)return;[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
+  function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+mvBy+d;if(i<0||j<0||j>=g.buttons.length){toast(d<0?"It's already first":"It's already last");return}mvBy+=d;toast(mvBy?`Will move ${Math.abs(mvBy)} place${Math.abs(mvBy)>1?'s':''} ${mvBy<0?'earlier':'later'} when you tap Save`:'Back in its place')}
 }
 function groupColour(gid){const p=page(),g=p.groups.find(x=>x.id===gid);if(!g)return;
   openDlg('Group colour',`<p class="note" style="margin:0 0 8px">${esc(g.name)}</p>${swatches('gc',g.color,false)}`,`<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
@@ -925,12 +939,7 @@ function editPage(isNew){
   openDlg(isNew?'New page':'Rename page',`<label class="f">Page name<input type="text" id="f-pn" placeholder="e.g. Garden"></label><fieldset><legend>Page colour (matches the buttons that lead here)</legend><div class="sw"><label><input type="radio" name="pc" value="" ${!(p&&p.color)?'checked':''}><i style="background:var(--card);border:2px solid var(--line)"></i>None</label>${COLS.filter(([k])=>k!=='white').map(([k,n])=>`<label><input type="radio" name="pc" value="${k}" ${p&&p.color===k?'checked':''}><i class="c-${k}"></i>${n}</label>`).join('')}</div></fieldset>`,
    `${isNew?'':'<button class="sb" data-d="l">▲ Move up</button><button class="sb" data-d="r">▼ Move down</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
    {save(){const n=val('f-pn').trim()||'New page',pc=picked('pc')||'';if(isNew){const np={id:uid(),name:n,groups:[{id:uid(),name:'Words',color:'white',buttons:[]}]};if(pc)np.color=pc;S.pages.push(np);cur=np.id;save(np.id)}else{p.name=n;if(pc)p.color=pc;else delete p.color;save(p.id)}closeDlg();render()},
-    l(){mv(-1)},r(){mv(1)},
-    del(){if(S.pages.length<2){toast('The board needs at least one page');return}askDelete('page',`“${esc(p.name)}” and everything on it will be removed.`,()=>{
-      S.pages=S.pages.filter(x=>x.id!==p.id);gone.add(p.id);
-      const unlink=(b,pid)=>{if(b.act==='page'&&b.page===p.id){b.act='speak';b.page='';if(pid)dirty.add(pid)}if(b.link===p.id){delete b.link;if(pid)dirty.add(pid)}};
-      S.pages.forEach(x=>x.groups.forEach(g=>g.buttons.forEach(b=>unlink(b,x.id))));S.pin.buttons.forEach(b=>unlink(b));
-      cur=S.pages[0].id;save(null)})}},
+    l(){mv(-1)},r(){mv(1)}},
    ()=>{$('#f-pn').value=p?p.name:'';$('#f-pn').focus()});
   function mv(d){const i=S.pages.indexOf(p),j=i+d;if(j<0||j>=S.pages.length)return;[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];save(null);render()}
 }
@@ -962,44 +971,6 @@ How is the new puppy?"></textarea></label>
      $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-name'));if(c){img=c;pv()}}catch(_){toast("That photo couldn't be opened")}};
      $('#f-name').focus()});
 }
-function quickMenu(gid,bid){
-  const p=page(),g=grp(gid),b=g&&g.buttons.find(x=>x.id===bid);if(!b)return;
-  const head=()=>{const im=safeImg(b.img);return`<div class="qhead"><div class="pv c-${esc(b.color||g.color)}">${im?`<img src="${im}" alt="">`:esc(b.sym||'?')}</div><b>${esc(b.label||b.sym)}</b></div>`};
-  const done=(msg)=>{save(p.id);closeDlg();render();if(msg)toast(msg)};
-  const main=()=>openDlg('Change this button',`${head()}
-    <div class="qm">
-      <button class="sb" data-d="rename">Rename</button>
-      <label class="sb">New photo<input type="file" accept="image/*" id="q-img" hidden></label>
-      <button class="sb" data-d="voice">Record a voice</button>
-      <button class="sb" data-d="mvg">Move to group</button>
-      <button class="sb" data-d="mvp">Move to page</button>
-      <button class="sb" data-d="l">◀ Earlier</button><button class="sb" data-d="r">Later ▶</button>
-      <button class="sb dan" data-d="del">Delete</button>
-      <button class="sb wide" data-d="all">All options…</button>
-    </div>`,`<span class="sp"></span><button class="sb pri" data-d="cancel">Done</button>`,
-   {rename(){openDlg('Rename',`${head()}<label class="f">New name<input type="text" id="q-name" maxlength="40"></label><p class="note" style="margin:0">This is also what it says when tapped, unless it has its own wording or recording.</p>`,
-       `<span class="sp"></span><button class="sb" data-d="back">Back</button><button class="sb pri" data-d="ok">Save</button>`,
-       {back:main,ok(){const n=val('q-name').trim();if(!n){toast('Type a name');return}b.label=n;done('Renamed to '+n)}},
-       ()=>{$('#q-name').value=b.label||'';$('#q-name').select();$('#q-name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dActs.ok()}}})},
-    voice(){closeDlg();editBtn(g.id,b.id);setTimeout(()=>{const f=$('#f-recb')||$('#f-mic');if(f)f.scrollIntoView({block:'center'})},60)},
-    all(){closeDlg();editBtn(g.id,b.id)},
-    mvg(){const others=(gid==='pin'?[]:[{id:'pin',name:'Always on screen (top row)'}]).concat(p.groups.filter(x=>x.id!==g.id));
-      openDlg('Move to group',`${head()}<div class="qm">${others.map(x=>`<button class="sb" data-d="to" data-g="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="sb wide" data-d="newg">+ New group…</button></div>`,
-       `<span class="sp"></span><button class="sb" data-d="back">Back</button>`,
-       {back:main,to(a){const t=grp(a.dataset.g);if(!t)return;g.buttons=g.buttons.filter(x=>x.id!==b.id);t.buttons.push(b);done('Moved to '+t.name)},
-        newg(){openDlg('New group',`<label class="f">Group name<input type="text" id="q-gn" maxlength="30" placeholder="e.g. Garden"></label>`,`<span class="sp"></span><button class="sb" data-d="back">Back</button><button class="sb pri" data-d="ok">Move here</button>`,
-          {back:main,ok(){const n=val('q-gn').trim();if(!n){toast('Give the group a name');return}const t={id:uid(),name:n,color:g.color||'white',buttons:[]};p.groups.push(t);g.buttons=g.buttons.filter(x=>x.id!==b.id);t.buttons.push(b);done('Moved to '+n)}},()=>$('#q-gn').focus())}})},
-    mvp(){const pages=S.pages.filter(x=>x.id!==p.id);
-      openDlg('Move to page',`${head()}<div class="qm">${pages.map(x=>`<button class="sb" data-d="to" data-p="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`,
-       `<span class="sp"></span><button class="sb" data-d="back">Back</button>`,
-       {back:main,to(a){const tp=S.pages.find(x=>x.id===a.dataset.p);if(!tp)return;let t=tp.groups[0];if(!t){t={id:uid(),name:'Words',color:'white',buttons:[]};tp.groups.push(t)}
-         g.buttons=g.buttons.filter(x=>x.id!==b.id);t.buttons.push(b);save(tp.id);done('Moved to '+tp.name+': '+t.name)}})},
-    l(){mv(-1)},r(){mv(1)},
-    del(){closeDlg();snapshot();g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id);render();toast('Deleted '+(b.label||b.sym),restoreSnap)}},
-   ()=>{$('#q-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,b.label);if(c){b.img=c;done('New photo saved')}}catch(_){toast("That photo couldn't be opened")}}});
-  function mv(d){const i=g.buttons.indexOf(b),j=i+d;if(j<0||j>=g.buttons.length){toast(d<0?"It's already first":"It's already last");return}[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
-  main();
-}
 function keepRemoved(p,list){S.removed=list.map(([b,g])=>({b,gid:g.id,pid:p.id,at:Date.now()})).concat(S.removed||[]).slice(0,200)}
 function delPage(){
   const p=page();if(S.pages.length<2){toast('The board needs at least one page');return}
@@ -1015,7 +986,7 @@ function delPage(){
 function resetPage(){
   const p=page(),def=starter().pages.find(x=>x.name===p.name);if(!def){toast('This page has no default to go back to');return}
   openDlg('Reset this page?',`<p style="margin:0"><b>${esc(p.name)}</b> will go back to how it started.</p><p style="margin:0">Any buttons on it now stay in memory, with their photos and recordings. You can put any of them back from <b>Add button</b>.</p>`,
-   `<button class="sb" data-d="cancel">Keep it as it is</button><span class="sp"></span><button class="sb pri" data-d="yes">Reset page</button>`,
+   `<button class="sb" data-d="cancel">Keep it as it is</button><span class="sp"></span><button class="sb red" data-d="yes">Reset page</button>`,
    {yes(){snapshot();keepRemoved(p,p.groups.flatMap(g=>g.buttons.map(b=>[b,g])));p.groups=def.groups;if(def.people)p.people=true;
      save(p.id);closeDlg();render();toast(p.name+' reset',restoreSnap)}});
 }
@@ -1064,20 +1035,20 @@ function addPeopleGroup(){
    {save(){const n=val('f-gn').trim();if(!n){toast('Give the group a name');return}p.groups.push({id:uid(),name:n,color:'yellow',buttons:[]});save(p.id);closeDlg();render();toast('Added the '+n+' group')}},
    ()=>$('#f-gn').focus());
 }
-function settingsDlg(){
-  const s=S.settings;
+function settingsDlg(tab){
+  const s=S.settings;let sInit='';
   const radio=(name,opts,v)=>`<div class="sw">${opts.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${v===k?'checked':''}>${n}</label>`).join('')}</div>`;
   const vopts=voices.slice().sort((a,b)=>(/^en-GB/.test(b.lang)-/^en-GB/.test(a.lang))||(/^en/.test(b.lang)-/^en/.test(a.lang))||a.name.localeCompare(b.name)).map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   openDlg('Settings',
    `<div class="tp" data-panel="display"><fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
     <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
-    <fieldset><legend>Side panel (pages, Edit, Settings)</legend>${radio('sd',[['l','On the left'],['r','On the right']],s.sideLeft?'l':'r')}</fieldset>
+    <fieldset><legend>Side column (pages, Edit, Settings)</legend>${radio('sd',[['l','On the left'],['r','On the right']],s.sideLeft?'l':'r')}</fieldset>
     <fieldset><legend>Back to ${esc(S.pages[0].name)} after speaking <button type="button" class="inf" data-info="home" aria-label="More about going back">ⓘ</button></legend>${radio('hb',[['pause','After a pause'],['now','Straight away'],['off','Never']],s.homeBack||'pause')}<label class="ck"><input type="checkbox" id="s-idle" ${s.idleHome!==false?'checked':''}> Also go back when it hasn't been used for 5 minutes</label></fieldset>
     <label class="ck"><input type="checkbox" id="s-top" ${s.topRow!==false?'checked':''}> Show the top row (Yes, No, Not sure, Repeat, Help)</label>
     <label class="ck"><input type="checkbox" id="s-swipe" ${s.swipePages?'checked':''}> Swipe left or right on the board to change page</label>
     <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label></div>
     <div class="tp" data-panel="speech" hidden><fieldset><legend>Tapping</legend>
-     <label class="ck"><input type="checkbox" id="s-tap" ${s.speakOnTap?'checked':''}> Speak each button straight away</label>
+     <label class="ck" id="s-tapw"><input type="checkbox" id="s-tap" ${s.speakOnTap?'checked':''}> Speak each button straight away</label>
      <label class="ck"><input type="checkbox" id="s-cap" ${s.caption!==false?'checked':''}> Show the words on screen for 3 seconds when speaking</label>
      <label class="ck"><input type="checkbox" id="s-alarm" ${s.helpAlarm?'checked':''}> Help button fills the screen in red and keeps repeating until tapped</label>
      <label class="ck"><input type="checkbox" id="s-bar" ${s.addToBar?'checked':''}> Build messages from several buttons (shows a message strip)</label>
@@ -1090,17 +1061,17 @@ function settingsDlg(){
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
     <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
     <fieldset><legend>About me card</legend>
-     <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
+     <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the top row</label>
      <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
      <label class="f" id="s-aboutw">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset></div>
     <div class="tp" data-panel="smart" hidden><fieldset><legend>Smart bar <button type="button" class="inf" data-info="smart" aria-label="More about the smart bar">ⓘ</button></legend>
      <label class="ck"><input type="checkbox" id="s-smart" ${s.smartOn!==false?'checked':''}> Show suggestions for what to say next</label>
      <label class="ck"><input type="checkbox" id="s-learn" ${s.learnOn!==false?'checked':''}> Learn from what is tapped, so habits come first</label>
      <div class="row"><button class="sb" data-d="forget">Forget what it has learned</button></div></fieldset></div>
-    <div class="tp" data-panel="family" hidden>${(()=>{const L=setupList(),n=L.filter(x=>x[0]).length;return`<fieldset class="setup"><legend>Getting set up: ${n} of ${L.length} done</legend><ul>${L.map(([ok,t,h])=>`<li class="${ok?'ok':''}"><span class="ti" aria-hidden="true">${ok?'✓':''}</span><span><b>${esc(t)}</b><small>${esc(h)}</small></span></li>`).join('')}</ul></fieldset>`})()}<fieldset><legend>Protect Edit page (and Settings, with a PIN) <button type="button" class="inf" data-info="protect" aria-label="More about protection">ⓘ</button></legend>${radio('pr',[['hold','Hold Edit page for a second'],['pin','4-digit PIN'],['none','No protection']],s.protect||(s.lock?'hold':'none'))}
+    <div class="tp" data-panel="family" hidden>${(()=>{const L=setupList(),n=L.filter(x=>x[0]).length;return`<fieldset class="setup"><legend>Getting set up: ${n} of ${L.length} done</legend><ul>${L.map(([ok,t,h],i)=>`<li class="${ok?'ok':''}"><button type="button" class="sj" data-d="sjump" data-i="${i}"><span class="ti" aria-hidden="true">${ok?'✓':''}</span><span><b>${esc(t)}</b><small>${esc(h)}</small></span><span class="go" aria-hidden="true">›</span></button></li>`).join('')}</ul></fieldset>`})()}<fieldset><legend>Protect Edit page (and Settings, with a PIN) <button type="button" class="inf" data-info="protect" aria-label="More about protection">ⓘ</button></legend>${radio('pr',[['hold','Hold Edit page for a second'],['pin','4-digit PIN'],['none','No protection']],s.protect||(s.lock?'hold':'none'))}
      <label class="f" id="s-pinw"><span>Family PIN</span><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="s-pin" autocomplete="off" placeholder="4 numbers"></label>
      <p class="note" style="margin:0">Stops changes by accident. With a PIN, Settings and Edit page stay open for 5 minutes after it is entered.</p></fieldset>
-    <fieldset><legend>Backup and restore</legend>
+    <fieldset id="s-bkf"><legend>Backup and restore</legend>${document.querySelector('#setBtn.due')?'<p class="note" style="margin:0 0 6px;color:var(--ink)">🟠 The orange dot on Settings means the board has changed since the last backup over 2 weeks ago. Downloading a backup clears it.</p>':''}
      <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board and its recordings are saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
      <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
      <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
@@ -1108,8 +1079,15 @@ function settingsDlg(){
     <p class="note" style="margin:0">Version ${APP_VERSION}</p></div>
     <div class="tp" data-panel="help" hidden><button type="button" class="sb pri" data-d="tour" style="width:100%;min-height:52px;margin-bottom:12px">Take the tour</button><fieldset class="faq"><legend>How do I…?</legend><details><summary>Add a person</summary><p>Go to People, hold Edit page for a second, then tap + Add person in the right group. Add a name, a photo and things to ask them about.</p></details><details><summary>Change a button's word or picture</summary><p>Hold Edit page, then tap the button. Change the word, or tap Change picture to search for a picture, type an emoji or take a photo.</p></details><details><summary>Record a family voice</summary><p>Hold Edit page, tap the button, open the Sound tab and hold Hold to record. Speak after the countdown, then let go. Tap Play to check it.</p></details><details><summary>Make a button open a page</summary><p>Hold Edit page, tap the button, open the Action tab and choose a page under Then open a page.</p></details><details><summary>Move or remove a button</summary><p>In edit mode, hold a button and drag it to a new place. Tap the red − to remove it. Removed buttons can be added back with + Add button.</p></details><details><summary>Add, rename or delete a page</summary><p>In edit mode, use + Page in the side column, or Page tools (Rename, Reset, Delete) at the top of the page.</p></details><details><summary>Back up the board, or move it to a new iPad</summary><p>Settings, Family, Download backup file. Send the file to the new iPad (AirDrop works), open GmaGossip from the Home Screen icon there, then Settings, Family, Restore from file.</p></details><details><summary>There is no sound</summary><p>Turn the volume up and switch silent mode off: on iPhone and iPad, web apps are muted in silent mode. The words still show on screen for 3 seconds, so the listener can read them.</p></details></fieldset></div>`,
    ``,
-   {save(){if(picked('pr')==='pin'&&val('s-pin').replace(/\D/g,'').length!==4){toast('Choose a 4-number PIN first');dlg.querySelector('[data-tab=family]').click();$('#s-pin').focus();return}S.settings={...S.settings,...read()};save(null);closeDlg();render()},
+   {cancel(){const now=JSON.stringify(read());if(now===sInit)return closeDlg();const pend=read();
+      openDlg('Save your changes?','<p style="margin:0">You changed some settings. Do you want to keep them?</p>','<button class="sb" data-d="no">Don\'t save</button><span class="sp"></span><button class="sb pri" data-d="yes">Save</button>',
+       {no(){closeDlg()},yes(){S.settings={...S.settings,...pend};save(null);closeDlg();render()}})},
+    save(){if(picked('pr')==='pin'&&val('s-pin').replace(/\D/g,'').length!==4){toast('Choose a 4-number PIN first');dlg.querySelector('[data-tab=family]').click();$('#s-pin').focus();return}S.settings={...S.settings,...read()};save(null);closeDlg();render()},
     tour(){closeDlg();setTimeout(tour,250)},
+    sjump(a){const i=+a.dataset.i;if(i<=2){keepSet();closeDlg();const pp=S.pages.find(p=>p.people);if(pp)go(pp.id);editing=true;render();toast(i===2?'Tap a person, then the Sound tab to record':'Tap a person to change their name and photo')}
+      else if(i===3){dlg.querySelector('[data-tab=speech]').click();const c=$('#s-about');c.closest('fieldset').scrollIntoView({block:'center'});if(!c.checked)c.click()}
+      else if(i===4)toast('In Safari, tap Share, then Add to Home Screen')
+      else $('#s-bkf').scrollIntoView({block:'center'})},
     forget(){learnt={};prev=null;try{localStorage.removeItem(LK)}catch(e){}toast('Learned suggestions cleared')},
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
       loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
@@ -1118,15 +1096,21 @@ function settingsDlg(){
     async copy(){const j=await withAudio();try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
     restore(){let j;try{j=JSON.parse(val('s-json'))}catch(e){toast("That doesn't look like a backup");return}
       if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
-      restoreAudio(j.audio).then(()=>render());replaceAll(j,'Board restored')},
-    reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
-   ()=>{$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';{const sw=()=>{$('#s-aboutw').style.display=$('#s-about').checked?'':'none'};sw();$('#s-about').addEventListener('change',sw)}$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1);const pw=()=>{$('#s-pinw').hidden=picked('pr')!=='pin'};pw();dlg.querySelectorAll('input[name=pr]').forEach(r=>r.onchange=pw);$('#s-pin').value=s.pin||''},[['display','Display'],['speech','Speech'],['smart','Smart'],['family',setupList().every(x=>x[0])?'Family':'Family •'],['help','Help']]);
+      keepSet();const nb=j.pages.reduce((a,p)=>a+p.groups.reduce((c,g)=>c+g.buttons.length,0),0),nr=j.audio?Object.keys(j.audio).length:0,when=j.updated?new Date(j.updated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+      openDlg('Replace the board?',`<p style="margin:0">This backup${when?' was last changed on <b>'+esc(when)+'</b>. It':''} has <b>${j.pages.length} pages</b>, <b>${nb} buttons</b>${nr?' and <b>'+nr+' recordings</b>':''}: ${j.pages.slice(0,8).map(p=>esc(p.name)).join(', ')}.</p><p style="margin:0">It will replace everything on this device. You can undo straight afterwards.</p>`,
+       `<button class="sb" data-d="back">Keep this board</button><span class="sp"></span><button class="sb red" data-d="yes">Replace board</button>`,
+       {back(){settingsDlg('family')},yes(){restoreAudio(j.audio).then(()=>render());replaceAll(j,'Board restored')}})},
+    reset(){keepSet();openDlg('Reset the whole board?','<p style="margin:0">Every page, button, photo and setting goes back to the starter board. Recordings stay saved but won\'t be on any button.</p><p style="margin:0">You can undo straight afterwards. Download a backup first if you might want this board again.</p>',
+       `<button class="sb" data-d="back">Keep this board</button><span class="sp"></span><button class="sb red" data-d="yes">Reset to starter board</button>`,
+       {back(){settingsDlg('family')},yes(){snapshot();replaceAll(starter(),null);closeDlg();render();toast('Board reset',restoreSnap)}})}},
+   ()=>{setTimeout(()=>{sInit=JSON.stringify(read())},0);if(tab){const t=dlg.querySelector(`[data-tab="${tab}"]`);if(t)t.click()}$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';{const tw=()=>{$('#s-tapw').style.display=$('#s-bar').checked?'':'none'};tw();$('#s-bar').addEventListener('change',tw)}{const sw=()=>{$('#s-aboutw').style.display=$('#s-about').checked?'':'none';if($('#s-about').checked&&!$('#s-abouttext').value.trim())$('#s-abouttext').value=ABOUT_T};sw();$('#s-about').addEventListener('change',sw)}$('#s-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1);const pw=()=>{$('#s-pinw').hidden=picked('pr')!=='pin'};pw();dlg.querySelectorAll('input[name=pr]').forEach(r=>r.onchange=pw);$('#s-pin').value=s.pin||''},[['display','Display'],['speech','Speech'],['smart','Smart'],['family',setupList().every(x=>x[0])?'Family':'Family •'],['help','Help']]);
+  function keepSet(){S.settings={...S.settings,...read()};save(null)}
   function protRead(){const pr=picked('pr')||'hold',pin=val('s-pin').replace(/\D/g,'');return{protect:pr==='pin'&&pin.length!==4?(S.settings.protect||'hold'):pr,pin:pr==='pin'&&pin.length===4?pin:(S.settings.pin||''),lock:pr==='hold'}}
-  function read(){return{speakOnTap:$('#s-tap').checked,caption:$('#s-cap').checked,helpAlarm:$('#s-alarm').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',homeBack:picked('hb')||'pause',topRow:$('#s-top').checked,idleHome:$('#s-idle').checked,swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
+  function read(){return{speakOnTap:$('#s-tap').checked,caption:$('#s-cap').checked,helpAlarm:$('#s-alarm').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',homeBack:picked('hb')||'pause',topRow:$('#s-top').checked,idleHome:$('#s-idle').checked,swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
-  S={v:2,updated:0,settings:{...DEF_SET,...n.settings},pin:n.pin,pages:n.pages};
+  S={v:2,updated:0,settings:{...DEF_SET,...n.settings},pin:n.pin,pages:n.pages,mig:n.mig?{...n.mig}:{},removed:Array.isArray(n.removed)?n.removed:[]};
   cur=S.pages[0].id;bar=[];last=null;save(null,true);if(msg){closeDlg();render();toast(msg,restoreSnap)}
 }
 
