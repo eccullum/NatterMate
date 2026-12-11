@@ -95,6 +95,8 @@ main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .tile .sym{font-size:calc(var(--bs)*.42);line-height:1;height:calc(var(--bs)*.5);display:grid;place-items:center}
 .tile img{height:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
+.tile .mic{position:absolute;top:7px;left:9px;width:18px;height:18px;opacity:.55}
+.sb.recording{background:#b3261e;border-color:#b3261e;color:#fff}
 .tile .fold{position:absolute;top:0;right:0;width:24px;height:24px;background:linear-gradient(225deg,var(--ink) 50%,transparent 50%);border-top-right-radius:16px;opacity:.5}
 .c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
 .hc .tile:not(.add){background:var(--card)!important;border:3px solid var(--ink);box-shadow:none}
@@ -164,7 +166,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -267,9 +269,27 @@ function speak(t,st=S.settings,log){
   if(!devSpeak(t,st,log))showText(t);
 }
 
+/* ---------- recorded voices (kept in IndexedDB, separate from the board) ---------- */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gmagossip',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('audio',mode);const q=fn(t.objectStore('audio'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return{put:(k,v)=>run('readwrite',st=>{st.put(v,k)}),del:k=>run('readwrite',st=>{st.delete(k)}),
+    all:()=>open().then(db=>new Promise((res,rej)=>{const out=new Map(),q=db.transaction('audio').objectStore('audio').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.set(c.key,c.value);c.continue()}else res(out)};q.onerror=()=>rej(q.error)}))}})();
+const recUrls=new Map();let player=null;
+const recBlob=v=>new Blob([v.buf],{type:v.type||'audio/mp4'});
+function setRecUrl(id,blob){const old=recUrls.get(id);if(old)URL.revokeObjectURL(old);if(blob)recUrls.set(id,URL.createObjectURL(blob));else recUrls.delete(id)}
+async function saveRec(id,blob){if(blob){await idb.put(id,{buf:await blob.arrayBuffer(),type:blob.type});setRecUrl(id,blob)}else{await idb.del(id);setRecUrl(id,null)}}
+function allIds(){const ids=new Set(S.pin.buttons.map(b=>b.id));S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>ids.add(b.id))));return ids}
+async function loadRecs(){try{const m=await idb.all(),ids=allIds();for(const [k,v] of m){if(ids.has(k))setRecUrl(k,recBlob(v));else idb.del(k).catch(()=>{})}}catch(e){}}
+function playRec(id){const u=S.settings.useRec!==false&&recUrls.get(id);if(!u)return false;
+  try{if(synth)synth.cancel();if(player)player.pause();player=new Audio(u);player.setAttribute('playsinline','');const pr=player.play();if(pr&&pr.catch)pr.catch(()=>{});return true}catch(e){return false}}
+function say(id,t){if(!(id&&playRec(id)))speak(t)}
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+async function withAudio(){const audio={};try{const m=await idb.all(),ids=allIds();for(const [k,v] of m)if(ids.has(k))audio[k]=await blobToData(recBlob(v))}catch(e){}return JSON.stringify({...S,audio})}
+async function restoreAudio(a){if(!a||typeof a!=='object')return;for(const k of Object.keys(a)){const d=a[k];if(typeof d==='string'&&/^data:audio\//.test(d)){try{await saveRec(k,await (await fetch(d)).blob())}catch(e){}}}}
+
 /* ---------- render ---------- */
 const sym=b=>{const im=safeImg(b.img);return im?`<img src="${im}" alt="">`:esc(b.sym)};
-const tile=(b,g)=>`<button class="tile c-${esc(b.color||g.color)}" data-act="tap" data-g="${esc(g.id)}" data-b="${esc(b.id)}"><span class="sym">${sym(b)}</span>${b.label?`<span class="lab">${esc(b.label)}</span>`:''}${b.act==='page'?'<span class="fold"></span>':''}</button>`;
+const tile=(b,g)=>`<button class="tile c-${esc(b.color||g.color)}" data-act="tap" data-g="${esc(g.id)}" data-b="${esc(b.id)}"><span class="sym">${sym(b)}</span>${b.label?`<span class="lab">${esc(b.label)}</span>`:''}${b.act==='page'?'<span class="fold"></span>':''}${b.rec?'<svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>':''}</button>`;
 function renderTabs(){
   $('#tabs').innerHTML=S.pages.map(p=>`<button class="tab" role="tab" data-act="page" data-p="${esc(p.id)}" ${p.id===page().id?'aria-current="page" aria-selected="true"':''}>${esc(p.name)}</button>`).join('')+(editing?'<button class="tab new" data-act="addPage">+ Page</button>':'');
   const a=$('#tabs [aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -312,9 +332,12 @@ $('#show').onclick=()=>$('#show').classList.remove('on');
 const dlg=$('#dlg');let dActs={};
 function openDlg(title,body,foot,acts,mount){
   $('#dlgT').textContent=title;$('#dlgB').innerHTML=`<div class="db">${body}</div><div class="df">${foot}</div>`;
+  if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}
   dActs={cancel:closeDlg,...acts};if(!dlg.open)dlg.showModal();if(mount)mount();
 }
+let dlgCleanup=null;
 function closeDlg(){if(dlg.open)dlg.close()}
+dlg.addEventListener('close',()=>{if(dlgCleanup){try{dlgCleanup()}catch(e){}dlgCleanup=null}});
 dlg.addEventListener('click',e=>{const a=e.target.closest('[data-d]');if(a&&dActs[a.dataset.d])dActs[a.dataset.d](a);else if(e.target===dlg)closeDlg()});
 const val=id=>(document.getElementById(id)||{}).value||'';
 const swatches=(name,sel,inherit)=>`<fieldset><legend>Colour</legend><div class="sw">${inherit?`<label><input type="radio" name="${name}" value="" ${!sel?'checked':''}><i style="background:linear-gradient(135deg,var(--yellow),var(--blue))"></i>Same as group</label>`:''}${COLS.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${sel===k?'checked':''}><i class="c-${k}"></i>${n}</label>`).join('')}</div></fieldset>`;
@@ -332,6 +355,14 @@ function editBtn(gid,bid){
   const orig=isNew?null:g.buttons.find(x=>x.id===bid);
   const b=orig?{...orig}:{id:uid(),label:'',sym:'',say:'',img:'',color:'',act:'speak',page:''};
   let img=safeImg(b.img);
+  let rec=null,recChanged=false,mr=null,stream=null,recTimer=null;
+  const hadRec=!!(b.rec&&recUrls.get(b.id));
+  const recState=()=>{const has=recChanged?!!rec:hadRec;
+    $('#f-recst').textContent=mr?'Recording… tap Stop when done (up to 10 seconds).':has?'This button plays the recording. Unrecorded buttons use the device voice.':'No recording yet. The device voice will say it.';
+    $('#f-recb').textContent=mr?'Stop':(has?'Record again':'Record');$('#f-recb').classList.toggle('recording',!!mr);
+    $('#f-play').hidden=!has||!!mr;$('#f-unrec').hidden=!has||!!mr;
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))$('#f-recb').hidden=true};
+  const stopRec=()=>{clearTimeout(recTimer);if(mr&&mr.state==='recording')mr.stop()};
   const actVal=b.act==='page'&&b.page?'p:'+b.page:(b.act==='show'?'show':'speak');
   const pv=()=>{const el=$('#f-pv');el.className='pv c-'+(picked('bc')||g.color);el.innerHTML=img?`<img src="${img}" alt="">`:esc(val('f-sym')||'?')};
   const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)'};
@@ -342,6 +373,9 @@ function editBtn(gid,bid){
       <div class="row"><label class="sb" style="display:inline-flex;align-items:center">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label><button type="button" class="sb" data-d="noimg">Remove photo</button></div></div></div>
     <label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
     <label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
+    <fieldset><legend>Recorded voice</legend>
+      <p class="note" id="f-recst" style="margin:0"></p>
+      <div class="row"><button type="button" class="sb" data-d="rec" id="f-recb">Record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div></fieldset>
     ${swatches('bc',b.color,true)}
     <label class="f">Where it goes<select id="f-grp"><option value="pin" ${gid==='pin'?'selected':''}>Always on screen (side column)</option>${p.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${esc(p.name)}: ${esc(x.name)}</option>`).join('')}</select></label>`,
    `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="l" aria-label="Move earlier">◀</button><button class="sb" data-d="r" aria-label="Move later">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
@@ -350,13 +384,26 @@ function editBtn(gid,bid){
       const a=val('f-act');b.act=a.startsWith('p:')?'page':a;b.page=a.startsWith('p:')?a.slice(2):'';
       if(!b.label&&!b.sym&&!img){toast('Give the button a word, picture or photo');return}
       if(b.act==='show'&&!b.say)b.say=b.label;
+      if(recChanged){b.rec=!!rec;saveRec(b.id,rec).then(render).catch(()=>toast("The recording couldn't be saved"))}
       const tg=grp(val('f-grp'))||g;
       if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else g.buttons[g.buttons.findIndex(x=>x.id===b.id)]=b;
       save(p.id);closeDlg();render()},
     noimg(){img='';pv()},l(){move(-1)},r(){move(1)},
+    async rec(){
+      if(mr){stopRec();return}
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('The microphone isn\'t available. Allow it in Settings, or use an audio file.');return}
+      const chunks=[];mr=new MediaRecorder(stream);
+      mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      mr.onstop=()=>{const type=mr.mimeType||(chunks[0]&&chunks[0].type)||'audio/mp4';stream.getTracks().forEach(t=>t.stop());stream=null;mr=null;
+        if(chunks.length){rec=new Blob(chunks,{type});recChanged=true}recState()};
+      mr.start();recTimer=setTimeout(stopRec,10000);recState()},
+    play(){const blob=recChanged?rec:null;if(blob){if(player)player.pause();player=new Audio(URL.createObjectURL(blob));player.play().catch(()=>{})}else playRec(b.id)},
+    unrec(){rec=null;recChanged=true;recState()},
     del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
    ()=>{$('#f-label').value=b.label;$('#f-say').value=b.say;$('#f-sym').value=b.sym;pv();sayLbl();
      $('#f-sym').oninput=pv;$('#f-act').onchange=sayLbl;dlg.querySelectorAll('input[name=bc]').forEach(r=>r.onchange=pv);
+     recState();dlgCleanup=()=>{stopRec();if(stream)stream.getTracks().forEach(t=>t.stop())};
+     $('#f-aud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('That audio file is too long. Keep it under a few seconds.');return}rec=f;recChanged=true;recState()};
      $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);pv()}catch(_){toast("That photo couldn't be opened")}};
      if(isNew)$('#f-label').focus()});
   function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+d;if(i<0||j<0||j>=g.buttons.length)return;[g.buttons[i],g.buttons[j]]=[g.buttons[j],g.buttons[i]];save(p.id);render();toast(d<0?'Moved earlier':'Moved later')}
@@ -403,13 +450,14 @@ function settingsDlg(){
      ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
      <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
+    <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
     <fieldset><legend>About me card</legend>
      <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
      <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
      <label class="f">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset>
     <fieldset><legend>Editing</legend><label class="ck"><input type="checkbox" id="s-lock" ${s.lock?'checked':''}> Lock editing: Edit must be held for a second to unlock</label></fieldset>
     <fieldset><legend>Backup and restore</legend>
-     <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board is saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
+     <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board and its recordings are saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
      <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
      <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
      <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>`,
@@ -418,14 +466,14 @@ function settingsDlg(){
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
       loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
       speak('Hello, this is my voice.',{...S.settings,...read(),engine:'device'},log)},
-    dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagossip-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
-    async copy(){const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
+    async dl(){const b=new Blob([await withAudio()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gmagossip-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
+    async copy(){const j=await withAudio();try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
     restore(){let j;try{j=JSON.parse(val('s-json'))}catch(e){toast("That doesn't look like a backup");return}
       if(!j||!j.pin||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p.id&&Array.isArray(p.groups))){toast("That doesn't look like a backup");return}
-      replaceAll(j,'Board restored')},
+      restoreAudio(j.audio).then(()=>render());replaceAll(j,'Board restored')},
     reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
    ()=>{$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
-  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,useRec:$('#s-rec').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -444,10 +492,10 @@ const ACT={
     a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),180);
     if(b.act==='page'&&S.pages.some(p=>p.id===b.page))return go(b.page);
     const t=b.say||b.label||b.sym;
-    if(b.act==='show'){showText(t);speak(t);return}
-    last={sym:b.sym,img:b.img,t};
+    if(b.act==='show'){showText(t);say(b.id,t);return}
+    last={sym:b.sym,img:b.img,t,id:b.id};
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
-    if(S.settings.speakOnTap||!S.settings.addToBar)speak(t);
+    if(S.settings.speakOnTap||!S.settings.addToBar)say(b.id,t);
     renderTop()},
   about(a){
     if(editing)return settingsDlg();
@@ -455,7 +503,7 @@ const ACT={
     const t=(S.settings.aboutText||'').trim();if(t){showText(t);speak(t)}},
   speakAll(){
     if(S.settings.addToBar){const t=bar.map(b=>b.say||b.label).join(' ');t?speak(t):toast('Tap some pictures first')}
-    else last?speak(last.t):toast('Tap a picture first')},
+    else last?say(last.id,last.t):toast('Tap a picture first')},
   show(){const t=S.settings.addToBar?bar.map(b=>b.say||b.label).join(' '):(last&&last.t);t?showText(t):toast('Tap a picture first')},
   back(){bar.pop();renderTop()},
   clear(){bar=[];renderTop()},
@@ -476,7 +524,7 @@ eb.addEventListener('pointerdown',()=>{if(editing||!S.settings.lock)return;held=
 const endHold=()=>{clearTimeout(hold);eb.classList.remove('holding')};
 ['pointerup','pointerleave','pointercancel'].forEach(n=>eb.addEventListener(n,endHold));
 eb.addEventListener('contextmenu',e=>e.preventDefault());
-eb.addEventListener('click',()=>{if(editing){editing=false;render();return}if(S.settings.lock){if(!held)toast('Hold Edit for a second to change the board');held=false;return}editing=true;render()});
+eb.addEventListener('click',()=>{if(held){held=false;return}if(editing){editing=false;render();return}if(S.settings.lock){toast('Hold Edit for a second to change the board');return}editing=true;render()});
 
 /* ---------- sync to the person's Claude account ---------- */
 let col=null,chain=Promise.resolve(),sT,syncMsg='Saved on this device only. Download a backup file now and then.';
@@ -494,6 +542,7 @@ async function sync(){
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
+loadRecs().then(render);
 }
 </script>
 </body>
