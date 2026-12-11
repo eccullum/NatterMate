@@ -167,6 +167,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
+const APP_VERSION='11 Dec 2026 (4): recorded voices';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -460,7 +461,8 @@ function settingsDlg(){
      <p class="note" style="margin:0"><b>${esc(bkText())}</b> The board and its recordings are saved only on this device. Download a backup after any big change, and keep it somewhere safe.</p>
      <textarea class="mono" id="s-json" placeholder="Paste a backup here"></textarea>
      <div class="row"><button class="sb" data-d="dl">Download backup file</button><label class="sb" style="display:inline-flex;align-items:center">Restore from file<input type="file" accept=".json,application/json" id="s-file" hidden></label></div><div class="row"><button class="sb" data-d="copy">Copy board</button><button class="sb" data-d="restore">Restore from pasted backup</button><button class="sb dan" data-d="reset">Reset to starter board</button></div>
-     <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>`,
+     <p class="note" id="s-sync">${esc(syncMsg)}</p></fieldset>
+    <p class="note" style="margin:0">Version ${APP_VERSION}</p>`,
    `<span class="sp"></span><button class="sb pri" data-d="save">Done</button>`,
    {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
@@ -539,7 +541,7 @@ async function sync(){
     setSync('Saved on this device and synced to your account.');
   }catch(e){d.forEach(i=>dirty.add(i));x.forEach(i=>gone.add(i));setSync("Saved on this device. Couldn't sync to your account just now.")}
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
 loadRecs().then(render);
