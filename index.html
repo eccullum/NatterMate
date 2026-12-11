@@ -26,7 +26,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -49,7 +49,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:74px;min-height:84px;border:0;border-radius:16px;background:var(--bg);font-size:14px;font-weight:700}
 .ab.pri{background:var(--acc);color:var(--accInk);width:92px}
 .ab:active{transform:scale(.96)}
-.nostrip .top{display:none}body.nostrip{grid-template-rows:auto minmax(0,1fr)}
+.nostrip .top{display:none}
 .nostrip .sonly{display:none}.strip-on .said,.nostrip .strip{display:none}
 @media(max-width:640px){.top{flex-direction:column;gap:8px}.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ab,.ab.pri{width:auto;min-height:52px;flex-direction:row;gap:6px}.said,.strip{min-height:64px}.said img{width:48px;height:48px}}
 </style>
@@ -82,7 +82,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </nav>
 
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
 main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .ebar{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:light-dark(#DCEDEC,#16302f)}
 .ebar .bk{flex-basis:100%;margin:0;font-weight:700;color:light-dark(#8a2c14,#ffb4a0)}
@@ -130,6 +130,16 @@ aside .ph{margin:0;font-size:13px;color:var(--mut);text-align:center;display:non
  aside .tile{flex:1 0 62px;min-height:76px;font-size:14px;padding:6px 2px;gap:2px}aside .tile .sym{font-size:30px;height:34px}aside .tile img{width:34px;height:34px}
  .editing aside .ph{display:none}}
 </style>
+<style>
+.smart{flex:none;display:flex;gap:8px;align-items:center;min-height:78px;padding:8px max(2vw,10px);overflow-x:auto;scrollbar-width:none;background:light-dark(#DCEDEC,#16302f);border-bottom:1px solid var(--line)}
+.smart .sh{color:var(--mut);font-size:16px;padding-left:4px}
+.sc{flex:none;display:flex;align-items:center;gap:8px;min-height:60px;padding:0 18px 0 12px;border-radius:16px;border:2px solid rgba(0,0,0,.08);background:var(--card);box-shadow:0 2px 0 rgba(0,0,0,.12);font-weight:700;font-size:19px;white-space:nowrap}
+.sc .e{font-size:30px;line-height:1}.sc img{width:38px;height:38px;object-fit:cover;border-radius:8px}
+.sc.learnt{border-color:var(--acc)}
+.sc.hit{box-shadow:0 0 0 4px var(--acc)}
+.editing .smart,.nosmart .smart{display:none}
+</style>
+<div class="smart" id="smart" aria-label="Suggestions" aria-live="polite"></div>
 <div class="wrap">
 <main id="main">
   <div class="ebar"><p><b>Editing.</b> Tap any button to change it, or use the + tiles. Yes, No and the other buttons in the side column are edited the same way.</p><button class="sb" data-act="settings">Settings</button><button class="sb" data-act="editPage">Page settings</button><button class="sb pri" data-act="done">Done</button><p class="bk" id="bkWarn" hidden></p></div>
@@ -179,8 +189,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (18): I want order';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
+const APP_VERSION='11 Dec 2026 (19): smart bar';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
@@ -308,6 +318,118 @@ function speak(t,st=S.settings,log){
   if(!devSpeak(t,st,log))showText(t);
 }
 
+/* ---------- smart bar: what usually comes next ----------
+   Layer 1: a hand-written tree of follow-ups (some time-of-day aware), including words not on the board.
+   Layer 2: learning - counts which picture or suggestion follows which, and moves habits to the front. */
+const norm=t=>String(t||'').toLowerCase().replace(/[?!.,]/g,'').replace(/\s+/g,' ').trim();
+const SN={};
+const N=(k,sym,say,next,l)=>{SN[k]={k,sym,say,next:next||null,l:l||(k[0].toUpperCase()+k.slice(1))}};
+const hr=()=>new Date().getHours();
+const AFTER_FOOD=['more','enough','lovely','thank you'];
+N('food','🍽️',"I'm hungry",()=>{const h=hr();return h<11?['breakfast','toast','porridge','snack','tea']:h<14?['lunch','sandwich','soup','snack']:h<17?['snack','cake','biscuit','sandwich']:h<21?['dinner','something hot','snack']:['snack','biscuit','warm milk']});
+N('breakfast','🥣',"I'd like my breakfast",['toast','cereal','porridge','egg','tea']);
+N('lunch','🥪',"I'd like my lunch",['sandwich','soup','jacket potato','beans on toast','salad']);
+N('dinner','🍲',"I'd like my dinner",['something hot','fish','chicken','pie','pasta']);
+N('snack','🍪','Can I have a snack?',['fruit','biscuit','crisps','cake','yoghurt','chocolate']);
+N('something hot','♨️',"I'd like something hot",['soup','pie','stew','beans on toast']);
+N('fruit','🍎','Some fruit, please',['apple','banana','grapes','orange','pear']);
+N('biscuit','🍪','A biscuit, please',['digestive','custard cream','rich tea','chocolate biscuit']);
+N('crisps','🥔','Some crisps, please',['ready salted','salt and vinegar','cheese and onion']);
+N('cake','🍰','A piece of cake, please',['small piece','big piece','thank you']);
+N('toast','🍞','Some toast, please',AFTER_FOOD);
+N('cereal','🥣','Some cereal, please',AFTER_FOOD);
+N('porridge','🥣','Some porridge, please',AFTER_FOOD);
+N('egg','🥚','An egg, please',AFTER_FOOD);
+N('sandwich','🥪','A sandwich, please',AFTER_FOOD);
+N('soup','🍜','Some soup, please',AFTER_FOOD);
+N('jacket potato','🥔','A jacket potato, please',AFTER_FOOD);
+N('beans on toast','🫘','Beans on toast, please',AFTER_FOOD);
+N('salad','🥗','Some salad, please',AFTER_FOOD);
+N('fish','🐟','Fish, please',AFTER_FOOD);
+N('chicken','🍗','Chicken, please',AFTER_FOOD);
+N('pie','🥧','Pie, please',AFTER_FOOD);
+N('pasta','🍝','Pasta, please',AFTER_FOOD);
+N('stew','🍲','Some stew, please',AFTER_FOOD);
+N('yoghurt','🥛','A yoghurt, please',AFTER_FOOD);
+N('chocolate','🍫','Some chocolate, please',AFTER_FOOD);
+N('apple','🍎','An apple, please',AFTER_FOOD);
+N('banana','🍌','A banana, please',AFTER_FOOD);
+N('grapes','🍇','Some grapes, please',AFTER_FOOD);
+N('orange','🍊','An orange, please',AFTER_FOOD);
+N('pear','🍐','A pear, please',AFTER_FOOD);
+N('digestive','🍪','A digestive, please',AFTER_FOOD);
+N('custard cream','🍪','A custard cream, please',AFTER_FOOD);
+N('rich tea','🍪','A rich tea biscuit, please',AFTER_FOOD);
+N('chocolate biscuit','🍫','A chocolate biscuit, please',AFTER_FOOD);
+N('ready salted','🥔','Ready salted, please',AFTER_FOOD);
+N('salt and vinegar','🥔','Salt and vinegar, please',AFTER_FOOD);
+N('cheese and onion','🥔','Cheese and onion, please',AFTER_FOOD);
+N('small piece','🤏','Just a small piece',AFTER_FOOD);
+N('big piece','🍰','A big piece, please',AFTER_FOOD);
+N('warm milk','🥛','A warm milk, please',AFTER_FOOD);
+N('more','➕','More, please',['enough','thank you']);N('enough','✋',"That's enough, thank you",['thank you']);N('lovely','😋','That was lovely',['thank you','more']);
+N('water','💧','Water, please',['cold water','with ice','a little','a full glass']);
+N('tea','🫖','A cup of tea, please',['milk','sugar','no sugar','strong','weak','biscuit']);
+N('coffee','☕','A coffee, please',['milk','sugar','no sugar','decaf']);
+N('milk','🥛','With milk, please',['sugar','no sugar','a little','thank you']);
+N('sugar','🧂','One sugar, please',['two sugars','no sugar','thank you']);
+N('no sugar','🚫','No sugar, thanks',['thank you','biscuit']);N('two sugars','🧂','Two sugars, please',['thank you']);
+N('strong','💪','Strong, please',['milk','thank you']);N('weak','🌊','Weak, please',['milk','thank you']);N('decaf','☕','Decaf, please',['milk','thank you']);
+N('cold water','🧊','Cold, please',['thank you'],'Cold');N('with ice','🧊','With ice, please',['thank you']);N('a little','🤏','Just a little',['thank you','more']);N('a full glass','🥛','A full glass, please',['thank you']);
+N('bed','🛏️','I want to go to bed',['now','soon','not yet','help me']);
+N('tv','📺','Can I watch the TV?',['news','quiz show','film','sport','louder','quieter','turn it off'],'TV');
+N('news','📰','Put the news on, please',['louder','quieter','thank you']);N('quiz show','❓','Put a quiz show on, please',['louder','quieter','thank you']);
+N('film','🎬','Can we watch a film?',['louder','quieter','thank you']);N('sport','⚽','Put the sport on, please',['louder','quieter','thank you']);
+N('louder','🔊','Louder, please',['thank you','quieter']);N('quieter','🔉','Quieter, please',['thank you','louder']);N('turn it off','📴','Turn it off, please',['thank you']);
+N('shower','🚿',"I'd like a shower",['now','later','help me','towel','too hot','too cold']);
+N('brush teeth','🪥','I want to brush my teeth',['now','help me']);
+N('towel','🧺','Can I have a towel?',['thank you']);N('too hot','🔥',"It's too hot",['thank you']);N('too cold','🥶',"It's too cold",['thank you']);
+N('now','⏱️','Now, please',['help me','thank you']);N('soon','🕒','Soon',['thank you']);N('later','🕓','Later',['thank you']);N('not yet','✋','Not yet',['later']);
+N('help me','🤝','Can you help me?',['thank you']);
+N('hello','👋','Hello',['how are you','lovely to see you','sit down']);
+N('how are you','😊','How are you?',["i'm good",'not bad',"i'm tired",'lovely to see you'],'How are you?');
+N("i'm good",'🙂',"I'm good, thanks",['how are you']);N('not bad','😐','Not bad',['how are you']);N("i'm tired",'😴',"I'm tired",['bed','sit down']);
+N('lovely to see you','🥰','Lovely to see you',['sit down','tea','coming back']);N('sit down','🪑','Sit down',['tea','how are you']);
+N('coming back','🗓️','When are you coming back?',['tomorrow','next week','soon','love you'],'Coming back?');
+N('tomorrow','📅','Tomorrow?',['love you','goodbye']);N('next week','📅','Next week?',['love you','goodbye']);
+N('love you','❤️','I love you',['goodbye','thank you','coming back']);
+N('thank you','🙏','Thank you',['love you','goodbye']);N('goodbye','👋','Goodbye',['love you','coming back']);
+N('tired','😴',"I'm tired",['bed','sit down','leave me alone']);N('leave me alone','🚪','Please leave me alone for a bit',['later']);
+N('pain','🤕',"I'm in pain",['head','back','tummy','a little','a lot','tablets']);
+N('head','🧠','My head hurts',['a little','a lot','tablets']);N('back','🔙','My back hurts',['a little','a lot','tablets']);N('tummy','🤢','My tummy hurts',['a little','a lot','tablets']);
+N('a lot','‼️','A lot',['tablets','doctor','help me']);N('tablets','💊','Can I have my tablets?',['water','thank you']);N('doctor','🩺','I need the doctor',['help me']);
+N('cold','🥶',"I'm cold",['blanket','cardigan','heating up']);N('blanket','🛋️','Can I have a blanket?',['thank you']);N('cardigan','🧥','Can I have my cardigan?',['thank you']);N('heating up','🌡️','Turn the heating up, please',['thank you']);
+N('hot','🥵',"I'm too hot",['window open','fan','water']);N('window open','🪟','Open the window, please',['thank you']);N('fan','🌀','Put the fan on, please',['thank you']);
+N('yes','✅','Yes',['please','thank you']);N('please','🙏','Please',['thank you']);N('no','❌','No',['no thank you','not now']);
+N('no thank you','🙅','No thank you',['later']);N('not now','✋','Not now',['later']);
+N('help','🆘','Help me, please',['now','pain','toilet','i fell']);N('i fell','🤕',"I've fallen",['help me','pain']);N('toilet','🚻','I need the toilet',['now','help me']);
+const START=()=>{const h=hr();return h<11?['tea','breakfast','toilet','how are you']:h<14?['lunch','tea','water','tv']:h<17?['tea','snack','tv','how are you']:h<21?['dinner','tea','tv','bed']:['bed','warm milk','toilet']};
+
+const LK='gmagossip-learn';
+let learnt={};try{learnt=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){}
+let prev=null;
+function learn(k){if(S.settings.learnOn===false||!k)return;const now=Date.now();
+  if(prev&&prev.k!==k&&now-prev.t<45000){const m=learnt[prev.k]=learnt[prev.k]||{};m[k]=(m[k]||0)+1}
+  prev={k,t:now};try{localStorage.setItem(LK,JSON.stringify(learnt))}catch(e){}}
+function boardBtn(k){let f=null;const look=b=>{if(!f&&norm(b.label)===k&&b.act!=='page')f=b};S.pin.buttons.forEach(look);S.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(look)));return f}
+function chip(k,learntFlag){const b=boardBtn(k),n=SN[k];if(!b&&!n)return null;
+  return{k,l:b?(b.label||b.sym):n.l,sym:b?b.sym:n.sym,img:b?b.img:'',say:n?n.say:(b.say||b.label),id:b?b.id:null,learnt:!!learntFlag}}
+function suggest(k,person){
+  const out=[],seen=new Set([k]),add=c=>{if(c&&!seen.has(c.k)&&out.length<8){seen.add(c.k);out.push(c)}};
+  if(person)[["Where's "+person+'?','📍','Where is '+person+'?'],['Ring '+person,'📞','Can you ring '+person+'?'],['See '+person,'👀','I want to see '+person],["When's "+person+' coming?','🗓️','When is '+person+' coming?'],['Love '+person,'❤️','I love '+person]]
+    .forEach(([l,sym,say])=>add({k:'p:'+norm(say),l,sym,say,img:'',id:null}));
+  const m=learnt[k]||{};Object.keys(m).filter(x=>m[x]>=2).sort((a,b)=>m[b]-m[a]).slice(0,4).forEach(x=>add(chip(x,true)));
+  const n=SN[k];const nx=n&&n.next?(typeof n.next==='function'?n.next():n.next):[];nx.forEach(x=>add(chip(x)));
+  return out}
+let chips=[];
+function showChips(list){chips=list;renderSmart()}
+function renderSmart(){const el=$('#smart');if(!el)return;
+  el.innerHTML=chips.length?chips.map((c,i)=>{const im=safeImg(c.img);return`<button class="sc${c.learnt?' learnt':''}" data-act="smart" data-i="${i}"><span class="e">${im?`<img src="${im}" alt="">`:esc(c.sym)}</span>${esc(c.l)}</button>`}).join(''):'<span class="sh">Suggestions will appear here after a picture is tapped.</span>';
+  el.scrollLeft=0}
+function smartAfter(b,g){if(S.settings.smartOn===false)return;const k=norm(b.label||b.sym);learn(k);
+  const pg=page(),person=pg.people&&g&&g.id!=='pin'?(b.label||''):'';showChips(suggest(k,person))}
+function smartStart(){showChips(START().map(k=>chip(k)).filter(Boolean))}
+
 /* ---------- recorded voices (kept in IndexedDB, separate from the board) ---------- */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gmagossip',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('audio',mode);const q=fn(t.objectStore('audio'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
@@ -381,7 +503,7 @@ function renderTop(){
 function render(){
   const st=S.settings,r=document.documentElement.style;
   r.setProperty('--bs',(SIZES[st.size]||136)+'px');r.setProperty('--ls',(LABELS[st.label]||19)+'px');
-  const c=document.body.classList;c.toggle('editing',editing);c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
+  const c=document.body.classList;c.toggle('editing',editing);c.toggle('nosmart',st.smartOn===false);c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
   $('#editBtn').classList.toggle('on',editing);$('#editBtn').setAttribute('aria-pressed',editing);
   $('#starterNote').hidden=S.updated>0;
   {const w=$('#bkWarn'),t=lastBk(),old=!t||Date.now()-t>14*864e5;w.hidden=!(old&&S.updated>0&&S.updated>t);w.textContent=(t?bkText()+' ':'This board has not been backed up. ')+'Settings, Download backup file keeps a copy safe.'}
@@ -589,6 +711,10 @@ function settingsDlg(){
      ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
      <label class="f">Speed: <span id="s-rv">${(+s.rate).toFixed(1)}</span>×<input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
+    <fieldset><legend>Smart bar</legend>
+     <label class="ck"><input type="checkbox" id="s-smart" ${s.smartOn!==false?'checked':''}> Show suggestions for what to say next</label>
+     <label class="ck"><input type="checkbox" id="s-learn" ${s.learnOn!==false?'checked':''}> Learn from what is tapped, so habits come first</label>
+     <div class="row"><button class="sb" data-d="forget">Forget what it has learned</button></div></fieldset>
     <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
     <fieldset><legend>About me card</legend>
      <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the side column</label>
@@ -603,6 +729,7 @@ function settingsDlg(){
     <p class="note" style="margin:0">Version ${APP_VERSION}</p>`,
    `<span class="sp"></span><button class="sb pri" data-d="save">Done</button>`,
    {save(){S.settings={...S.settings,...read()};save(null);closeDlg();render()},
+    forget(){learnt={};prev=null;try{localStorage.removeItem(LK)}catch(e){}toast('Learned suggestions cleared')},
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
       loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
       speak('Hello, this is my voice.',{...S.settings,...read(),engine:'device'},log)},
@@ -613,7 +740,7 @@ function settingsDlg(){
       restoreAudio(j.audio).then(()=>render());replaceAll(j,'Board restored')},
     reset(){askDelete('this board','The whole board will be replaced by the starter board. You can undo this straight afterwards.',()=>replaceAll(starter(),null))}},
    ()=>{$('#s-abouttext').value=s.aboutText||'';$('#s-file').onchange=async e=>{const f=e.target.files[0];if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1)});
-  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,useRec:$('#s-rec').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
+  function read(){return{speakOnTap:$('#s-tap').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',lock:$('#s-lock').checked,useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()||DEF_SET.aboutText}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -625,6 +752,11 @@ function replaceAll(n,msg){
 function go(pid){cur=pid;renderTabs();renderBoard();$('#main').scrollTop=0}
 const ACT={
   page(a){go(a.dataset.p)},
+  smart(a){const c=chips[+a.dataset.i];if(!c)return;
+    const now=Date.now();if(now-lastTap<S.settings.guard*1000)return;lastTap=now;
+    a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),180);
+    say(c.id,c.say);if(S.settings.addToBar){bar.push({label:c.l,sym:c.sym,img:c.img,say:c.say});renderTop()}
+    learn(c.k);const nx=suggest(c.k,'');showChips(nx.length?nx:chips)},
   tap(a){
     const g=grp(a.dataset.g),b=g&&g.buttons.find(x=>x.id===a.dataset.b);if(!b)return;
     if(editing)return editBtn(g.id,b.id);
@@ -636,6 +768,7 @@ const ACT={
     last={sym:b.sym,img:b.img,t,id:b.id};
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
     if(S.settings.speakOnTap||!S.settings.addToBar)say(b.id,t);
+    smartAfter(b,g);
     renderTop()},
   about(a){
     if(editing)return settingsDlg();
@@ -690,7 +823,7 @@ async function sync(){
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-render();
+render();smartStart();
 loadRecs().then(render);
 }
 </script>
