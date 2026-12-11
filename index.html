@@ -228,10 +228,22 @@ function save(pid,all){
 const synth=window.speechSynthesis;let tts=null,voices=[];
 function loadVoices(){try{voices=synth?synth.getVoices():[]}catch(e){voices=[]}}
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+/* iPhone/iPad Safari quirks: speech must be unlocked by a tap, cancel() straight before speak()
+   can swallow the new words, and an utterance can be garbage-collected mid-sentence. */
+let unlocked=false;const keep=[];
+function unlock(){if(unlocked||!synth)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
+['touchend','pointerup','keydown'].forEach(n=>document.addEventListener(n,unlock,{capture:true,passive:true}));
 function devSpeak(t,st){
-  try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;
+  try{
+    if(!voices.length)loadVoices();
+    const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.volume=1;
     const v=voices.find(x=>x.voiceURI===st.voice)||voices.find(x=>x.lang==='en-GB')||voices.find(x=>/^en/.test(x.lang));
-    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';synth.speak(u);return true}catch(e){return false}
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+    keep.push(u);if(keep.length>5)keep.shift();
+    u.onend=u.onerror=()=>{const i=keep.indexOf(u);if(i>-1)keep.splice(i,1)};
+    try{synth.resume()}catch(e){}
+    if(synth.speaking||synth.pending){synth.cancel();setTimeout(()=>synth.speak(u),80)}else synth.speak(u);
+    return true}catch(e){return false}
 }
 function speak(t,st=S.settings){
   t=String(t||'').trim();if(!t)return;
