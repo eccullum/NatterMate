@@ -97,6 +97,10 @@ main{overflow-y:auto;padding:14px max(2vw,10px) 40px}
 .tile.hit{transform:translateY(3px);box-shadow:0 0 0 4px var(--acc)}
 .tile .mic{position:absolute;top:7px;left:9px;width:18px;height:18px;opacity:.55}
 .sb.recording{background:#b3261e;border-color:#b3261e;color:#fff}
+.recb{min-height:64px;min-width:200px;font-size:18px;touch-action:none;-webkit-user-select:none;user-select:none}
+.recb.counting{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.cd{display:none;align-items:center;justify-content:center;gap:16px;padding:10px;border-radius:14px;background:var(--bg);font-weight:700}
+.cd.on{display:flex}.cd b{font-size:64px;line-height:1;color:var(--acc)}.cd.live b{color:#b3261e;font-size:40px}
 .tile .fold{position:absolute;top:0;right:0;width:24px;height:24px;background:linear-gradient(225deg,var(--ink) 50%,transparent 50%);border-top-right-radius:16px;opacity:.5}
 .c-yellow{background:var(--yellow)}.c-green{background:var(--green)}.c-blue{background:var(--blue)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-purple{background:var(--purple)}.c-red{background:var(--red)}.c-white{background:var(--white)}
 .hc .tile:not(.add){background:var(--card)!important;border:3px solid var(--ink);box-shadow:none}
@@ -167,7 +171,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (6): microphone fix';
+const APP_VERSION='11 Dec 2026 (7): hold to record';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
@@ -353,14 +357,46 @@ function editBtn(gid,bid){
   const orig=isNew?null:g.buttons.find(x=>x.id===bid);
   const b=orig?{...orig}:{id:uid(),label:'',sym:'',say:'',img:'',color:'',act:'speak',page:''};
   let img=safeImg(b.img);
-  let rec=null,recChanged=false,mr=null,stream=null,recTimer=null;
+  let rec=null,recChanged=false,mr=null,stream=null,recTimer=null,phase='idle',holding=false,cdTimer=null;
   const hadRec=!!(b.rec&&recUrls.get(b.id));
-  const recState=()=>{const has=recChanged?!!rec:hadRec;
-    $('#f-recst').textContent=mr?'Recording… tap Stop when done (up to 10 seconds).':has?'This button plays the recording. Unrecorded buttons use the device voice.':'No recording yet. The device voice will say it.';
-    $('#f-recb').textContent=mr?'Stop':(has?'Record again':'Record');$('#f-recb').classList.toggle('recording',!!mr);
-    $('#f-play').hidden=!has||!!mr;$('#f-unrec').hidden=!has||!!mr;
-    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))$('#f-recb').hidden=true};
+  const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+  const cd=(n,t,live)=>{const el=$('#f-cd');el.classList.toggle('on',!!t);el.classList.toggle('live',!!live);$('#f-cdn').textContent=n;$('#f-cdt').textContent=t||''};
+  const recState=(msg)=>{const has=recChanged?!!rec:hadRec,btn=$('#f-recb');
+    btn.hidden=!canRec;btn.classList.toggle('recording',phase==='rec');btn.classList.toggle('counting',phase==='count'||phase==='mic');
+    btn.textContent=phase==='rec'?'Recording… let go to stop':phase==='count'?'Keep holding…':phase==='mic'?'Getting the microphone…':(has?'Hold to record again':'Hold to record');
+    $('#f-play').hidden=!has||phase!=='idle';$('#f-unrec').hidden=!has||phase!=='idle';
+    if(phase==='idle')cd('','');
+    $('#f-recst').textContent=msg||(phase!=='idle'?'':has?'This button plays the recording. Unrecorded buttons use the device voice.':(canRec?'Press and hold Record: it counts down 3, 2, 1, then records until you let go (up to 10 seconds).':'No recording yet. The device voice will say it.'))};
+  const dropStream=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;autoAudio()};
   const stopRec=()=>{clearTimeout(recTimer);if(mr&&mr.state==='recording')mr.stop()};
+  const micError=e=>{const n=e&&e.name||'';return n==='NotAllowedError'?'The microphone was blocked. On iPhone or iPad: Settings, Safari, Microphone, set to Ask or Allow, then fully close and reopen the app. Or use an audio file.'
+    :n==='NotFoundError'?'No microphone was found on this device. Use an audio file instead.':"The microphone couldn't start ("+(n||'unknown error')+'). Use an audio file instead.'};
+  function beginRec(){
+    try{const chunks=[];let type='';
+      for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){type=t;break}}
+      mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
+      mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      mr.onstop=()=>{const t=(mr&&mr.mimeType)||type||(chunks[0]&&chunks[0].type)||'audio/mp4';mr=null;dropStream();phase='idle';
+        if(chunks.length){rec=new Blob(chunks,{type:t});recChanged=true;recState('Recorded. Tap Play to check it, then Save.')}else recState('Nothing was recorded. Hold Record and speak after the countdown.')};
+      mr.start(250);phase='rec';cd('●','Recording… let go to stop',true);recState();
+      recTimer=setTimeout(()=>{stopRec()},10000)}
+    catch(e){mr=null;dropStream();phase='idle';recState("Recording isn't supported here ("+(e&&e.name||'unknown error')+'). Use an audio file instead.')}
+  }
+  async function pressRec(e){
+    if(!canRec||phase!=='idle')return;holding=true;
+    try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+    phase='mic';recState();
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){phase='idle';autoAudio();recState(micError(err));return}
+    if(!holding){dropStream();phase='idle';recState('Microphone ready. Now press and hold Record.');return}
+    phase='count';let n=3;cd(n,'Get ready…');recState();
+    cdTimer=setInterval(()=>{n--;if(phase!=='count'){clearInterval(cdTimer);return}if(n>0)cd(n,'Get ready…');else{clearInterval(cdTimer);beginRec()}},1000);
+  }
+  function releaseRec(){
+    holding=false;
+    if(phase==='count'){clearInterval(cdTimer);dropStream();phase='idle';recState('Keep holding until it says Recording, then speak.')}
+    else if(phase==='rec')stopRec();
+  }
   const actVal=b.act==='page'&&b.page?'p:'+b.page:(b.act==='show'?'show':'speak');
   const pv=()=>{const el=$('#f-pv');el.className='pv c-'+(picked('bc')||g.color);el.innerHTML=img?`<img src="${img}" alt="">`:esc(val('f-sym')||'?')};
   const sayLbl=()=>{$('#f-sayL').textContent=val('f-act')==='show'?'Message to show and speak':'Say this instead (optional)'};
@@ -373,7 +409,8 @@ function editBtn(gid,bid){
     <label class="f"><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
     <fieldset><legend>Recorded voice</legend>
       <p class="note" id="f-recst" style="margin:0"></p>
-      <div class="row"><button type="button" class="sb" data-d="rec" id="f-recb">Record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div></fieldset>
+      <div class="cd" id="f-cd" aria-live="assertive"><b id="f-cdn"></b><span id="f-cdt"></span></div>
+      <div class="row"><button type="button" class="sb recb" id="f-recb">Hold to record</button><button type="button" class="sb" data-d="play" id="f-play">Play</button><button type="button" class="sb" data-d="unrec" id="f-unrec">Remove recording</button><label class="sb" style="display:inline-flex;align-items:center">Use an audio file<input type="file" accept="audio/*" id="f-aud" hidden></label></div></fieldset>
     ${swatches('bc',b.color,true)}
     <label class="f">Where it goes<select id="f-grp"><option value="pin" ${gid==='pin'?'selected':''}>Always on screen (side column)</option>${p.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${esc(p.name)}: ${esc(x.name)}</option>`).join('')}</select></label>`,
    `${isNew?'':'<button class="sb dan" data-d="del">Delete</button><button class="sb" data-d="l" aria-label="Move earlier">◀</button><button class="sb" data-d="r" aria-label="Move later">▶</button>'}<span class="sp"></span><button class="sb" data-d="cancel">Cancel</button><button class="sb pri" data-d="save">Save</button>`,
@@ -387,33 +424,17 @@ function editBtn(gid,bid){
       if(isNew)tg.buttons.push(b);else if(tg!==g){g.buttons=g.buttons.filter(x=>x.id!==b.id);tg.buttons.push(b)}else g.buttons[g.buttons.findIndex(x=>x.id===b.id)]=b;
       save(p.id);closeDlg();render()},
     noimg(){img='';pv()},l(){move(-1)},r(){move(1)},
-    async rec(){
-      const st=$('#f-recst');
-      if(mr){stopRec();return}
-      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){st.textContent="This browser can't record here. Use an audio file instead (for example a Voice Memo).";return}
-      st.textContent='Asking for the microphone…';autoAudio();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-      catch(e){autoAudio();const n=e&&e.name||'';
-        st.textContent=n==='NotAllowedError'?"The microphone was blocked. On iPhone or iPad: Settings, Safari, Microphone, set to Ask or Allow, then fully close and reopen the app. Or use an audio file."
-          :n==='NotFoundError'?'No microphone was found on this device. Use an audio file instead.'
-          :"The microphone couldn't start ("+(n||'unknown error')+'). Use an audio file instead.';return}
-      try{
-        const chunks=[];let type='';
-        for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm']){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){type=t;break}}
-        mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
-        mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-        mr.onerror=e=>{st.textContent='Recording stopped with an error ('+((e.error&&e.error.name)||'unknown')+'). Try again, or use an audio file.'};
-        mr.onstop=()=>{autoAudio();const t=(mr&&mr.mimeType)||type||(chunks[0]&&chunks[0].type)||'audio/mp4';if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;mr=null;
-          if(chunks.length){rec=new Blob(chunks,{type:t});recChanged=true;recState()}else{recState();st.textContent='Nothing was recorded. Try again and speak after tapping Record.'}};
-        mr.start(250);recTimer=setTimeout(stopRec,10000);recState()}
-      catch(e){if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;mr=null;recState();
-        st.textContent="Recording isn't supported here ("+(e&&e.name||'unknown error')+'). Use an audio file instead.'}},
     play(){const blob=recChanged?rec:null;if(blob){if(player)player.pause();player=new Audio(URL.createObjectURL(blob));player.play().catch(()=>{})}else playRec(b.id)},
     unrec(){rec=null;recChanged=true;recState()},
     del(){askDelete('button',`“${esc(b.label||b.sym)}” will be removed.`,()=>{g.buttons=g.buttons.filter(x=>x.id!==b.id);save(p.id)})}},
    ()=>{$('#f-label').value=b.label;$('#f-say').value=b.say;$('#f-sym').value=b.sym;pv();sayLbl();
      $('#f-sym').oninput=pv;$('#f-act').onchange=sayLbl;dlg.querySelectorAll('input[name=bc]').forEach(r=>r.onchange=pv);
-     recState();dlgCleanup=()=>{stopRec();if(stream)stream.getTracks().forEach(t=>t.stop())};
+     recState();dlgCleanup=()=>{holding=false;clearInterval(cdTimer);stopRec();dropStream();phase='idle'};
+     {const rb=$('#f-recb');rb.addEventListener('pointerdown',e=>{e.preventDefault();pressRec(e)});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(n=>rb.addEventListener(n,releaseRec));
+      rb.addEventListener('contextmenu',e=>e.preventDefault());
+      rb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();pressRec(e)}});
+      rb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();releaseRec()}})}
      $('#f-aud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('That audio file is too long. Keep it under a few seconds.');return}rec=f;recChanged=true;recState()};
      $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);pv()}catch(_){toast("That photo couldn't be opened")}};
      if(isNew)$('#f-label').focus()});
