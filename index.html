@@ -231,7 +231,14 @@ if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
 /* iPhone/iPad Safari quirks: speech must be unlocked by a tap, cancel() straight before speak()
    can swallow the new words, and an utterance can be garbage-collected mid-sentence. */
 let unlocked=false;const keep=[];
-function unlock(){if(unlocked||!synth)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
+/* Safari treats web sound as "ambient" by default, which the silent switch mutes.
+   Ask for "playback" (iOS 17+), the category music and video use, which ignores the silent switch. */
+function playbackMode(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}}
+playbackMode();
+function silentBlip(){try{const n=800,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.setAttribute('playsinline','');a.play().catch(()=>{})}catch(e){}}
+function unlock(){if(unlocked||!synth)return;unlocked=true;playbackMode();silentBlip();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}
 ['touchend','pointerup','keydown'].forEach(n=>document.addEventListener(n,unlock,{capture:true,passive:true}));
 function mkUtt(t,st,withVoice,log){
   const u=new SpeechSynthesisUtterance(t);u.rate=st.rate;u.volume=1;u.pitch=1;
@@ -245,6 +252,7 @@ function mkUtt(t,st,withVoice,log){
 }
 function devSpeak(t,st,log){
   try{
+    playbackMode();
     if(!voices.length)loadVoices();
     const u=mkUtt(t,st,true,log);
     try{synth.resume()}catch(e){}
