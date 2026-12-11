@@ -49,6 +49,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:74px;min-height:84px;border:0;border-radius:16px;background:var(--bg);font-size:14px;font-weight:700}
 .ab.pri{background:var(--acc);color:var(--accInk);width:92px}
 .ab:active{transform:scale(.96)}
+.nostrip .top{display:none}body.nostrip{grid-template-rows:auto minmax(0,1fr)}
 .nostrip .sonly{display:none}.strip-on .said,.nostrip .strip{display:none}
 @media(max-width:640px){.top{flex-direction:column;gap:8px}.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ab,.ab.pri{width:auto;min-height:52px;flex-direction:row;gap:6px}.said,.strip{min-height:64px}.said img{width:48px;height:48px}}
 </style>
@@ -173,7 +174,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)?s:'';
 const COLS=[['yellow','People'],['green','Doing'],['blue','Feelings'],['orange','Things'],['pink','Chat'],['purple','Questions'],['red','Urgent'],['white','Other']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,useRec:true,aboutOn:false,aboutText:"I've had a stroke. I understand everything, but I find it hard to speak. Please give me time."};
-const APP_VERSION='11 Dec 2026 (10): enable microphone';
+const APP_VERSION='11 Dec 2026 (11): no top bar';
 const SIZES={s:96,m:116,l:136,xl:172},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
