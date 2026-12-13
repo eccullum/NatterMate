@@ -11,3 +11,8 @@ This repository holds **GmaGossip**, the first personal copy, which runs as a ho
 3. Open it from the new icon. It runs full screen and works offline.
 
 The board is saved only on that device. Use **Edit (hold) → Settings → Download backup file** regularly, and keep the backup somewhere safe.
+
+
+## Credits
+
+Symbols in `sym/` are [Mulberry Symbols](https://mulberrysymbols.org) © Steve Lee, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). File names were simplified; flag and country symbols were left out.
