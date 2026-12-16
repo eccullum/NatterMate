@@ -1,0 +1,25 @@
+{
+  "name": "nattermate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nattermate: a talking picture board for people who have lost their speech",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "patch-native": "node scripts/native-patch.mjs",
+    "sync": "node scripts/build-web.mjs && npx cap sync && node scripts/native-patch.mjs",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capacitor-community/text-to-speech": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

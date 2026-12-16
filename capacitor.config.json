@@ -1,0 +1,8 @@
+{
+  "appId": "com.eccullum.nattermate",
+  "appName": "Nattermate",
+  "webDir": "www",
+  "backgroundColor": "#F5F7F6",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}

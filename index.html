@@ -327,7 +327,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&(/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)||/^sym\/[a-z0-9-]+\.svg$/.test(s))?s:'';
 const COLS=[['yellow','Yellow'],['green','Green'],['blue','Blue'],['orange','Orange'],['pink','Pink'],['purple','Purple'],['red','Red'],['white','White']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
-const APP_VERSION='16 Dec 2026 (80): Nattermate name, neutral starter board, Send backup';
+const APP_VERSION='16 Dec 2026 (81): ready for the native app (Capacitor)';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -374,12 +374,16 @@ P('House',[
 
 /* ---------- state + local storage ---------- */
 const LS='talkboard-v2';
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const CP=NATIVE?(window.Capacitor.Plugins||{}):{};
 /* Nattermate. RULES FOR S.mig UPDATES: they may add pages or buttons, fix pictures or add settings, but must never
    write personal content (names, orders, phrases about one person) and must never overwrite anything a user has changed.
    Personal content belongs in a user's board (edit mode / backups), never in this code. */
 let S=null;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.pages)&&j.pages.length&&j.pin)S=j}catch(e){}
-if(!S){S=starter();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+if(!S){S=starter();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  /* native app: if the web view lost its storage, bring the board back from the native copy */
+  if(NATIVE&&CP.Preferences&&!sessionStorage.getItem('nm-rec')){sessionStorage.setItem('nm-rec','1');CP.Preferences.get({key:LS}).then(r=>{if(r&&r.value){localStorage.setItem(LS,r.value);location.reload()}}).catch(()=>{})}}
 S.settings={...DEF_SET,...S.settings};
 {let m=false;
  S.pages.forEach(p=>p.groups.forEach(g=>{g.buttons.forEach(b=>{
@@ -481,7 +485,7 @@ const page=()=>S.pages.find(p=>p.id===cur)||S.pages[0];
 const grp=gid=>gid==='pin'?S.pin:page().groups.find(x=>x.id===gid);
 function save(pid,all){
   S.updated=Date.now();
-  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('This device is out of space. Try smaller photos.')}
+  {const txt=JSON.stringify(S);try{localStorage.setItem(LS,txt)}catch(e){toast('This device is out of space. Try smaller photos.')}nativeMirror(txt);nativeAutoBackup()}
   if(all)S.pages.forEach(p=>dirty.add(p.id));else if(pid)dirty.add(pid);
   queueSync();
 }
@@ -509,6 +513,32 @@ function mkUtt(t,st,withVoice,log){
   u.onerror=e=>{u._err=e&&e.error||'unknown';log&&log('The phone reported a speech error: '+u._err+'.')};
   return u;
 }
+/* ---------- native app bridge (Capacitor). Does nothing on the website. ---------- */
+let nVoices=null;
+async function nativeSpeak(t,st){const T=CP.TextToSpeech;if(!T)return false;
+  try{if(!nVoices){try{nVoices=(await T.getSupportedVoices()).voices||[]}catch(e){nVoices=[]}}
+    const vi=st.voice?nVoices.findIndex(v=>v.name===st.voice):-1;
+    await T.stop().catch(()=>{});spokeAt=Date.now();
+    await T.speak({text:t,lang:(vi>-1&&nVoices[vi].lang)||'en-GB',rate:Math.min(1.5,Math.max(.5,st.rate||.9)),pitch:1,volume:1,category:'playback',...(vi>-1?{voice:vi}:{})});return true}
+  catch(e){return false}}
+async function nativeSaveFile(name,text,share){const F=CP.Filesystem;if(!F)return false;
+  const dir=share?'CACHE':'DOCUMENTS',path=(share?'':'Nattermate/')+name;
+  const r=await F.writeFile({path,data:text,directory:dir,encoding:'utf8',recursive:true});
+  if(share&&CP.Share){await CP.Share.share({title:'Nattermate backup',text:'Board backup from Nattermate. To restore it: Settings, Backup, Restore from file.',files:[r.uri]})}
+  return true}
+/* automatic backups in the native app: a copy in the app's Documents folder after changes (at most every 10 minutes),
+   keeping the last 7 days. The phone's own backup (iCloud or Google) then keeps a copy off the device. */
+let autoBkT=0;
+function nativeAutoBackup(){if(!NATIVE||!CP.Filesystem)return;clearTimeout(autoBkT);autoBkT=setTimeout(async()=>{
+  try{const last=+(localStorage.getItem('nm-autobk')||0);if(Date.now()-last<600000)return;
+    const txt=await withAudio(),day=new Date().toLocaleDateString('en-CA');
+    const AD=window.Capacitor.getPlatform()==='android'?'DATA':'DOCUMENTS';await CP.Filesystem.writeFile({path:'Nattermate/Automatic/backup-'+day+'.json',data:txt,directory:AD,encoding:'utf8',recursive:true});
+    localStorage.setItem('nm-autobk',String(Date.now()));
+    const ls=await CP.Filesystem.readdir({path:'Nattermate/Automatic',directory:AD}).catch(()=>({files:[]}));
+    const names=(ls.files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>/^backup-.*\.json$/.test(n)).sort();
+    for(const n of names.slice(0,Math.max(0,names.length-7)))await CP.Filesystem.deleteFile({path:'Nattermate/Automatic/'+n,directory:AD}).catch(()=>{})}catch(e){}},5000)}
+/* the board is mirrored into native storage, so it survives the web view clearing its own storage */
+function nativeMirror(txt){if(NATIVE&&CP.Preferences)CP.Preferences.set({key:LS,value:txt}).catch(()=>{})}
 function devSpeak(t,st,log){
   try{
     if(!voices.length)loadVoices();
@@ -521,6 +551,7 @@ function devSpeak(t,st,log){
 function speak(t,st=S.settings,log){
   t=String(t||'').trim();if(!t)return;
   if(!log){caption(t);const t0=Date.now();setTimeout(()=>{if(spokeAt<t0)noSound(t)},3500)}
+  if(NATIVE&&CP.TextToSpeech){nativeSpeak(t,st).then(ok=>{if(!ok&&synth&&!devSpeak(t,st,log))showText(t)});return}
   if(tts&&(st.engine==='claude'||!synth)){tts.speak(t,{rate:Math.min(1.5,Math.max(.7,st.rate))}).catch(()=>{if(!synth||!devSpeak(t,st))showText(t)});return}
   if(!synth){log&&log('This browser has no speech support.');showText(t);return}
   if(!devSpeak(t,st,log))showText(t);
@@ -777,7 +808,7 @@ var spellW='';
 function renderSpell(){const w=$('#spellW');if(w){w.textContent=spellW;w.scrollLeft=w.scrollWidth}}
 let capT=0,spokeAt=0,alarmT=0;
 function alarm(t){const a=$('#alarm');$('#alarmT').textContent=t;a.hidden=false;const t0=Date.now();const loop=()=>{if(a.hidden)return;speak(t,S.settings,()=>{});if(Date.now()-t0<120000)alarmT=setTimeout(loop,5000);else stopAlarm()};loop()}
-function stopAlarm(){clearTimeout(alarmT);$('#alarm').hidden=true;try{synth&&synth.cancel()}catch(e){}}
+function stopAlarm(){clearTimeout(alarmT);$('#alarm').hidden=true;try{synth&&synth.cancel()}catch(e){}try{CP.TextToSpeech&&CP.TextToSpeech.stop()}catch(e){}}
 let capReady=0;
 function caption(t,warn){const c=$('#cap');if(!c)return;if(!warn&&(S.settings.caption===false||document.body.classList.contains('lp')))return;c.classList.toggle('warn',!!warn);c.innerHTML=warn?esc(warn):esc(t);c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),warn?6000:3000)}
 function noSound(t){const c=$('#cap');caption('',null);c.classList.add('warn','on');c.innerHTML=(t&&S.settings.caption!==false?esc(t):'')+'<span class="w">🔇 No sound played. Check the volume, and on iPhone or iPad turn silent mode off.</span>';clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),6000)}
@@ -1118,10 +1149,12 @@ function settingsDlg(tab){
     test(){const el=$('#s-diag'),lines=[];const log=m=>{lines.push(m);el.textContent=lines.join(' ')};
       loadVoices();log('Speech support: '+(synth?'yes':'no')+'. Voices found: '+voices.length+'.');
       speak('Hello, this is my voice.',{...S.settings,...read(),engine:'device'},log)},
-    async send(){const name=bkName(),f=new File([await withAudio()],name,{type:'application/json'});
+    async send(){if(NATIVE){try{if(await nativeSaveFile(bkName(),await withAudio(),true)){markBk();toast('Backup sent')}}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast("Couldn't share the backup.")}return}
+      const name=bkName(),f=new File([await withAudio()],name,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Nattermate backup',text:'Board backup from Nattermate. To restore it: Settings, Backup, Restore from file.'});markBk();toast('Backup sent')}catch(e){if(e&&e.name!=='AbortError')toast("Couldn't open sharing. Use Download backup file instead.")}}
       else{toast("This device can't share files from here, so the backup has been downloaded instead.");dActs.dl()}},
-    async dl(){const b=new Blob([await withAudio()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
+    async dl(){if(NATIVE){try{await nativeSaveFile(bkName(),await withAudio(),false);markBk();toast('Saved in Files, in the Nattermate folder')}catch(e){toast("Couldn't save the backup.")}return}
+     const b=new Blob([await withAudio()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);markBk();toast('Backup downloaded')},
     async copy(){const j=await withAudio();try{await navigator.clipboard.writeText(j);markBk();toast('Board copied')}catch(e){const t=$('#s-json');t.value=j;t.select();toast('Select all and copy the text in the box')}},
     restore(){const raw=val('s-json').trim();let j;
       if(!raw){toast('That file is empty. Try downloading the backup again.');return}
@@ -1287,7 +1320,7 @@ async function sync(){
     setSync('Saved on this device and synced to your account.');
   }catch(e){d.forEach(i=>dirty.add(i));x.forEach(i=>gone.add(i));setSync("Saved on this device. Couldn't sync to your account just now.")}
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();smartStart();
 {let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{render();fitSmart()},150)})}
