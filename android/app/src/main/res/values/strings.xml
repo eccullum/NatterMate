@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nattermate</string>
+    <string name="title_activity_main">Nattermate</string>
+    <string name="package_name">uk.co.nattermate.app</string>
+    <string name="custom_url_scheme">uk.co.nattermate.app</string>
+</resources>
