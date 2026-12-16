@@ -58,5 +58,5 @@ a `codemagic.yaml` will be added then.
 
 ## App ID
 
-The app ID is `com.eccullum.nattermate` (in `capacitor.config.json`). It can be changed now, but **not after the
+The app ID is `uk.co.nattermate.app` (in `capacitor.config.json`). It can be changed now, but **not after the
 first upload to the App Store or Google Play**.
