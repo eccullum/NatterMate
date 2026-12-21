@@ -186,8 +186,8 @@ dialog.rec-hold,dialog.rec-hold *{-webkit-user-select:none;user-select:none;-web
 @media(max-width:640px){.editing .quick .tile{font-size:12px}.editing .quick .tile .sym{font-size:22px}}
 #spell{display:flex;align-items:center;gap:8px;margin:0 0 10px}#spell[hidden]{display:none}
 #spell .sw2{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;padding:0 16px;border-radius:var(--r-m);background:var(--card);border:2px solid var(--line);font-weight:700;font-size:30px;letter-spacing:.12em;overflow:hidden;white-space:nowrap}
-#spell .sw2:empty::before{content:'Tap letters to spell a word';}.np #spell .sw2:empty::before{content:'Tap numbers to build a number';}#spell .sw2:empty::before{letter-spacing:0;font-size:17px;font-weight:400;color:var(--mut)}
-#spell .sb{min-height:56px;min-width:56px;font-size:20px}
+#spell .sw2:empty::before{content:'Tap letters to spell a word';}.np #spell .sw2:empty::before{content:'Tap numbers, or make a sum with + − × ÷';}#spell .sw2:empty::before{letter-spacing:0;font-size:17px;font-weight:400;color:var(--mut)}
+#spell .sb{min-height:56px;min-width:56px;font-size:20px}.np #kbdB{display:none}#spell .kbd{font-size:15px;font-weight:700}
 .editing #spell{display:none}@media(max-width:640px){#spell{flex-wrap:wrap;gap:6px}#spell .sw2{flex:1 0 100%;min-height:52px;font-size:26px}#spell .sb{flex:1;min-height:48px;font-size:18px}}
 .emo{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.emo .eb{flex:none;width:52px;height:52px;border-radius:var(--r-s);border:2px solid var(--line);background:var(--card);font-size:30px;display:grid;place-items:center;padding:0}.emo.sy .eb{background:#fff}.emo.sy .eb img{width:42px;height:42px;object-fit:contain}.emo.sy:empty{display:none}
 .emo .eb:active{background:var(--acc);border-color:var(--acc)}
@@ -267,7 +267,7 @@ body.sbm .smart,body.sbl .smart{max-height:146px}@media(max-width:640px){body.sb
 <div class="smart" id="smart" aria-label="Suggestions" aria-live="polite"></div>
 <div class="wrap">
 <div id="cap" aria-live="polite"></div><div id="alarm" role="alertdialog" aria-label="Help needed" hidden><b>I need help</b><span id="alarmT"></span><small>Tap anywhere to stop</small></div>
-<main id="main"><div id="spell" hidden><div class="sw2" id="spellW" aria-live="polite"></div><button class="sb" data-act="spellDel" aria-label="Delete last letter">⌫</button><button class="sb" data-act="spellClr">Clear</button><button class="sb pri" data-act="spellSay">🔊 Say</button></div>
+<main id="main"><div id="spell" hidden><div class="sw2" id="spellW" aria-live="polite"></div><button class="sb" data-act="spellDel" aria-label="Delete last letter">⌫</button><button class="sb" data-act="spellClr">Clear</button><button class="sb pri" data-act="spellSay">🔊 Say</button><button class="sb kbd" data-act="kbd" id="kbdB" aria-label="Change letter order">QWERTY</button></div>
   <div class="ptools"><span class="pth">Page tools</span><div class="ptr"><button class="sb" data-act="editPage" aria-label="Rename page">✏️ Rename</button><button class="sb" data-act="resetPage" id="resetBtn" aria-label="Reset page to default">↺ Reset</button><button class="sb dan" data-act="delPage" aria-label="Delete page">🗑 Delete</button></div></div>
   <div id="board"></div>
   <p class="note" id="starterNote">Starter board: hold Edit page for a second to change any word, picture, colour or page.</p>
@@ -314,6 +314,13 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}legend{font-weight:700
 .show small{display:block;font-size:17px;font-weight:400;color:var(--mut);margin-top:28px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:700;z-index:60;max-width:92vw}
 .toast.on{display:flex}.toast button{border:0;border-radius:8px;min-height:40px;padding:0 12px;background:var(--card);color:var(--ink);font-weight:700}
+/* high contrast: page shortcuts in the smart bar get a solid edge, not dashes */
+.hc .sc.go{border-style:solid}
+/* long single words (e.g. Granddaughter) stay inside the button; fitLabs() shrinks them */
+.tile .lab{max-width:100%;word-break:normal;overflow-wrap:normal;hyphens:manual}
+/* phone turned sideways: little height, so the smart bar keeps to one slim row */
+@media (orientation:landscape) and (max-height:500px){body .smart,body.sbm .smart,body.sbl .smart{min-height:0;max-height:66px;padding-top:4px;padding-bottom:4px;gap:6px}body .smart{zoom:.75}body.sbm .smart{zoom:.85}body.sbl .smart{zoom:1}}
+.sc,.tab,.tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <dialog id="dlg"><div class="dh"><div class="dhr"><h3 id="dlgT"></h3><span id="dlgHx" style="margin-left:auto;margin-right:8px;display:flex;gap:8px"></span><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgTabs" class="dtabs" role="tablist"></div></div><div id="dlgB"></div></dialog>
 <div class="show" id="show" role="button" aria-label="Close"><div><span id="showT"></span><small>Tap anywhere to close</small></div></div>
@@ -326,20 +333,21 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&(/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)||/^sym\/[a-z0-9-]+\.svg$/.test(s))?s:'';
 const COLS=[['yellow','Yellow'],['green','Green'],['blue','Blue'],['orange','Orange'],['pink','Pink'],['purple','Purple'],['red','Red'],['white','White']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
-const APP_VERSION='16 Dec 2026 (81): ready for the native app (Capacitor)';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,kbd:'abc',smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
+const APP_VERSION='21 Dec 2026 (82): Android fixes, sums, QWERTY, back button';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
 /* ---------- starter board ---------- */
 const MULB={Head:'headache',Tummy:'stomach-ache',Back:'back-ache',Arm:'arm',Leg:'leg',Foot:'foot',Tablets:'tablets',Doctor:'doctor-1a',Nurse:'nurse-1a','Brush teeth':'brush-teeth-to',Toilet:'toilet','Sit down':'sit-to',Upstairs:'walk-upstairs-to',Downstairs:'walk-downstairs-to',Glasses:'glasses','Hearing aid':'hearing-aid-1','Walking stick':'walking-stick',Remote:'remote-control',Watch:'watch'};
+const CALC=['+','−','×','÷','='],CALCW={'+':'plus','−':'minus','×':'times','÷':'divided by','=':'equals'};
 function starter(){const st=starter0();st.pages.forEach(p=>p.groups.forEach(g=>g.buttons.forEach(b=>{if(MULB[b.label]&&!b.img)b.img='sym/'+MULB[b.label]+'.svg'})));return st}
 function starter0(){
   const B=(label,sym,x={})=>({id:uid(),label,sym,say:'',img:'',color:'',act:'speak',page:'',...x});
   const G=(name,color,list)=>({id:uid(),name,color,buttons:list.map(a=>B(...a))});
   const P=(name,groups,x={})=>({id:uid(),name,groups,...x});
   const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['',l]);
-  return {v:2,updated:0,settings:{...DEF_SET},mig:{coffee:true,people:true,chat:true,help:true,iwant:true,whenwhere:true,links:true,items:true,pcols:true,places:true,emoji1:true,emoji2:true,emoji3:true,food:true,feel1:true,house1:true,sym1:true,tea1:true},
+  return {v:2,updated:0,settings:{...DEF_SET},mig:{coffee:true,people:true,chat:true,help:true,iwant:true,whenwhere:true,links:true,items:true,pcols:true,places:true,emoji1:true,emoji2:true,emoji3:true,food:true,feel1:true,house1:true,sym1:true,tea1:true,pcols2:true,calc1:true},
     pin:{id:'pin',name:'Always on screen',color:'white',buttons:[
       B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Not sure','🤷',{say:"I'm not sure"}),B('Repeat','🔁',{color:'blue',say:'Say that again'}),B('Help','🆘',{color:'red',say:'Help me, please'})]},
     pages:[
@@ -350,14 +358,14 @@ function starter0(){
     P('People',[
       G('Family','yellow',[['Son','👨'],['Daughter','👩'],['Grandson','🧑'],['Granddaughter','👧']]),
       G('Friends','yellow',[['Friend','🧑‍🤝‍🧑'],['Neighbour','🏡']]),
-      G('Visitors','yellow',[['Doctor','🩺'],['Nurse','🧑‍⚕️'],['Carer','🤝'],['Phone call','📞',{say:'Can you phone them?'}]])],{people:true}),
+      G('Visitors','yellow',[['Doctor','🩺'],['Nurse','🧑‍⚕️'],['Carer','🤝'],['Phone call','📞',{say:'Can you phone them?'}]])],{people:true,color:'yellow'}),
     P('Food',[
       G('Drinks','orange',[['Tea','🫖'],['Coffee','☕',{img:MUG}],['Water','💧'],['Juice','🧃'],['Milk','🥛']]),
       G('Food','orange',[['Toast','🍞'],['Soup','🥣'],['Sandwich','🥪'],['Biscuit','🍪'],['Cake','🍰'],['Fruit','🍎'],['Dinner','🍲']]),
-      G('More or less','blue',[['More','➕'],['Enough','✋'],['Too hot','🔥'],['Lovely','😋'],['Not nice','😖']])]),
+      G('More or less','blue',[['More','➕'],['Enough','✋'],['Too hot','🔥'],['Lovely','😋'],['Not nice','😖']])],{color:'orange'}),
     P('Places',[
       G('Places','orange',[['Shop','🛒'],['Café','☕'],['Toilet','🚻',{say:'Where is the toilet?'}],['Home','🏠'],['Car','🚗'],['Bus','🚌']]),
-      G('Out and about','green',[['Card','💳',{say:'I will pay by card'}],['How much?','💷'],['Too busy','👥'],['Sit down','🪑',{say:'I need to sit down'}],['Go home','🏡',{say:'I want to go home'}],['Help','🆘',{color:'red',say:'Please help me'}]])]),
+      G('Out and about','green',[['Card','💳',{say:'I will pay by card'}],['How much?','💷'],['Too busy','👥'],['Sit down','🪑',{say:'I need to sit down'}],['Go home','🏡',{say:'I want to go home'}],['Help','🆘',{color:'red',say:'Please help me'}]])],{color:'green'}),
 P('House',[
       G('Rooms','blue',[['Lounge','🛋️'],['Kitchen','🍳'],['Bedroom','🛏️'],['Bathroom','🛁'],['Toilet','🚽'],['Study','📚'],['Conservatory','🪴'],['Dining room','🍽️'],['Hallway','🚪'],['Garden','🌳'],['Upstairs','⬆️'],['Downstairs','⬇️']])],{color:'blue',house:true}),
     P('Items',[
@@ -366,9 +374,9 @@ P('House',[
     P('Health',[
       G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🧍'],['Arm','💪'],['Leg','🦵'],['Hand','🤚'],['Foot','🦶']]),
       G('How much','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎']]),
-      G('Medicine','white',[['Tablets','💊'],['Doctor','🩺'],['Dizzy','💫'],['Feel sick','🤮']])]),
+      G('Medicine','white',[['Tablets','💊'],['Doctor','🩺'],['Dizzy','💫'],['Feel sick','🤮']])],{color:'red'}),
     P('Letters',[G('It starts with…','white',abc)],{letters:true}),
-    P('Numbers',[G('Numbers','white','0123456789'.split('').map(n=>['',n]))],{letters:true,numbers:true})
+    P('Numbers',[G('Numbers','white','0123456789'.split('').map(n=>['',n])),G('Sums','blue',CALC.map(o=>['',o]))],{letters:true,numbers:true})
   ]};
 }
 
@@ -434,6 +442,8 @@ S.settings={...DEF_SET,...S.settings};
  if(!S.mig.items){if(!S.pages.some(p=>p.items||p.name==='Items')){const t=starter().pages.find(p=>p.items),i=S.pages.findIndex(p=>p.name==='Out & about'||p.name==='Places');S.pages.splice(i>-1?i+1:S.pages.length,0,t)}S.mig.items=true;m=true}
  if(!S.mig.food){const p=S.pages.find(x=>x.name==='Food & drink');if(p)p.name='Food';S.mig.food=true;m=true}
  if(!S.mig.pcols){[['People','yellow'],['Food & drink','orange'],['Food','orange'],['Out & about','green'],['Places','green'],['Health','red']].forEach(([n,c])=>{const p=S.pages.find(x=>x.name===n);if(p&&!p.color)p.color=c});S.mig.pcols=true;m=true}
+ if(!S.mig.pcols2){[['People','yellow'],['Food','orange'],['Places','green'],['Health','red']].forEach(([n,c])=>{const p=S.pages.find(x=>x.name===n);if(p&&!p.color)p.color=c});S.mig.pcols2=true;m=true}
+ if(!S.mig.calc1){const np=S.pages.find(x=>x.numbers);if(np&&!np.groups.some(g=>g.buttons.some(b=>(b.label||b.sym)==='+')))np.groups.push({id:uid(),name:'Sums',color:'blue',buttons:CALC.map(o=>({id:uid(),label:'',sym:o,say:'',img:'',color:'',act:'speak',page:''}))});S.mig.calc1=true;m=true}
  if(!S.mig.links){const pg=n=>S.pages.find(p=>p.name===n),hp=pg('Home'),fd=pg('Food & drink')||pg('Food'),hl=pg('Health');
    const L=(gn,lab,tp)=>{const g=hp&&tp&&hp.groups.find(x=>x.name===gn),b=g&&g.buttons.find(x=>x.label===lab);if(b&&b.act!=='page'&&!b.link)b.link=tp.id};
    L('I want','Food',fd);L('I feel','Pain',hl);S.mig.links=true;m=true}
@@ -515,6 +525,16 @@ function mkUtt(t,st,withVoice,log){
 }
 /* ---------- native app bridge (Capacitor). Does nothing on the website. ---------- */
 let nVoices=null;
+/* the app's own voice list (Android/iOS); English voices only, with readable names */
+if(NATIVE&&CP.TextToSpeech)setTimeout(()=>CP.TextToSpeech.getSupportedVoices().then(r=>{nVoices=(r&&r.voices)||[]}).catch(()=>{}),1500);
+const ANDROID=NATIVE&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android';
+/* media volume from the app's own NmAudio plugin (Android); null if unknown */
+function nativeVolume(){try{if(!window.Capacitor.isPluginAvailable('NmAudio'))return Promise.resolve(null);return CP.NmAudio.getVolume().then(r=>r&&typeof r.volume==='number'?r.volume:null).catch(()=>null)}catch(e){return Promise.resolve(null)}}
+/* Android's file picker offers only the gallery, so give the camera its own button there */
+const photoBtns=st=>ANDROID?`<label class="sb" style="display:inline-flex;align-items:center${st}">📷 Take a photo<input type="file" accept="image/*" capture="environment" id="f-cam" hidden></label><label class="sb" style="display:inline-flex;align-items:center${st}">🖼️ Choose a photo<input type="file" accept="image/*" id="f-img" hidden></label>`:`<label class="sb" style="display:inline-flex;align-items:center${st}">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label>`;
+function nativeVoiceList(){let dn=null;try{dn=new Intl.DisplayNames(['en-GB'],{type:'language'})}catch(e){}
+  return(nVoices||[]).map(v=>({...v,lang:String(v.lang||'').replace('_','-')})).filter(v=>/^en/i.test(v.lang)).map(v=>{const m=/-x-([a-z]+)-(local|network)$/i.exec(v.name||''),ln=dn?dn.of(v.lang):v.lang;
+    return{voiceURI:v.name,lang:v.lang,name:m?ln+' · voice '+m[1].toUpperCase()+(m[2]==='network'?' (needs internet)':''):(v.name||ln)}})}
 async function nativeSpeak(t,st){const T=CP.TextToSpeech;if(!T)return false;
   try{if(!nVoices){try{nVoices=(await T.getSupportedVoices()).voices||[]}catch(e){nVoices=[]}}
     const vi=st.voice?nVoices.findIndex(v=>v.name===st.voice):-1;
@@ -551,7 +571,7 @@ function devSpeak(t,st,log){
 function speak(t,st=S.settings,log){
   t=String(t||'').trim();if(!t)return;
   if(!log){caption(t);const t0=Date.now();setTimeout(()=>{if(spokeAt<t0)noSound(t)},3500)}
-  if(NATIVE&&CP.TextToSpeech){nativeSpeak(t,st).then(ok=>{if(!ok&&synth&&!devSpeak(t,st,log))showText(t)});return}
+  if(NATIVE&&CP.TextToSpeech){if(!log)nativeVolume().then(v=>{if(v===0)noSound(t)});nativeSpeak(t,st).then(ok=>{if(!ok&&synth&&!devSpeak(t,st,log))showText(t)});return}
   if(tts&&(st.engine==='claude'||!synth)){tts.speak(t,{rate:Math.min(1.5,Math.max(.7,st.rate))}).catch(()=>{if(!synth||!devSpeak(t,st))showText(t)});return}
   if(!synth){log&&log('This browser has no speech support.');showText(t);return}
   if(!devSpeak(t,st,log))showText(t);
@@ -759,12 +779,18 @@ function renderTabs(){
   $('#tabs').innerHTML=S.pages.map(p=>`<button class="tab${p.color?' pc c-'+esc(p.color):''}" role="tab" data-act="page" data-p="${esc(p.id)}" ${p.id===page().id?'aria-current="page" aria-selected="true"':''}>${esc(p.name)}</button>`).join('')+(editing?'<button class="tab new" data-act="addPage">+ Page</button>':'');
   const a=$('#tabs [aria-current]');if(a)a.scrollIntoView({block:'nearest'});
 }
+const QW='QWERTYUIOPASDFGHJKLZXCVBNM';
+/* Letters page: ABC or QWERTY order (display only; the saved order is untouched) */
+function kbdRows(p,g){if(!p.letters||p.numbers||editing||S.settings.kbd!=='qwerty')return[g.buttons];const k=b=>QW.indexOf(String(b.label||b.sym).toUpperCase()),L=g.buttons.filter(b=>k(b)>-1&&String(b.label||b.sym).length===1);if(L.length<20)return[g.buttons];
+  const rest=g.buttons.filter(b=>!L.includes(b)),srt=L.sort((a,b)=>k(a)-k(b)),rows=[srt.filter(b=>k(b)<10),srt.filter(b=>k(b)>=10&&k(b)<19),srt.filter(b=>k(b)>=19)];if(rest.length)rows.push(rest);return rows.filter(r=>r.length)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(()=>fitLabs(),50));
+function fitLabs(){document.querySelectorAll('.tile .lab').forEach(l=>{l.style.fontSize='';if(l.scrollWidth<=l.clientWidth+1)return;const f=parseFloat(getComputedStyle(l).fontSize);l.style.fontSize=Math.max(10,Math.floor(f*l.clientWidth/l.scrollWidth*.97))+'px'})}
 function renderBoard(){
-  const p=page();document.body.classList.toggle('lp',!!p.letters);document.body.classList.toggle('np',!!p.numbers);if(p.letters&&p.id!==window._spPg){window._spPg=p.id;if(typeof spellW==='string'){spellW='';setTimeout(renderSpell,0)}}$('#spell').hidden=!p.letters;document.body.classList.toggle('pp',!!p.people);requestAnimationFrame(fitLetters);
+  const p=page();document.body.classList.toggle('lp',!!p.letters);document.body.classList.toggle('np',!!p.numbers);if(p.letters&&p.id!==window._spPg){window._spPg=p.id;if(typeof spellW==='string'){spellW='';setTimeout(renderSpell,0)}}$('#spell').hidden=!p.letters;document.body.classList.toggle('pp',!!p.people);requestAnimationFrame(()=>{fitLetters();fitLabs()});
   const hold=(what,g,label)=>editing?`<button class="hadd" data-act="${what==='person'?'addperson':'addpgroup'}"${g?` data-g="${esc(g.id)}"`:''} aria-label="${esc(label)}">${what==='person'?'+ Add person':'+ New group'}</button>`:'';
   const gs=p.groups.map(g=>`<section class="grp"><h2 class="gh">${editing?`<button class="gpill gname c-${esc(g.color)}" data-act="editGroup" data-g="${esc(g.id)}" aria-label="Rename group ${esc(g.name)}">${esc(g.name)}<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="sb gcol" data-act="groupColour" data-g="${esc(g.id)}"><i class="c-${esc(g.color)}"></i>Colour</button>`:`<span class="gpill c-${esc(g.color)}">${esc(g.name)}</span>`}</h2>
     ${p.people&&!g.buttons.length&&!editing?'<p class="pempty">No one here yet. Tap Edit page, then + Add person.</p>':''}
-    <div class="grid">${g.buttons.map(b=>tile(b,g)).join('')}${editing?(p.people?`<button class="tile add" data-act="addperson" data-g="${esc(g.id)}"><span class="sym">+</span>Add person</button>`:`<button class="tile add" data-act="addBtn" data-g="${esc(g.id)}"><span class="sym">+</span>Add button</button>`):''}</div></section>`).join('');
+    ${kbdRows(p,g).map((r,ri,ra)=>`<div class="grid">${r.map(b=>tile(b,g)).join('')}${ri<ra.length-1?'</div>':''}`).join('')}${editing?(p.people?`<button class="tile add" data-act="addperson" data-g="${esc(g.id)}"><span class="sym">+</span>Add person</button>`:`<button class="tile add" data-act="addBtn" data-g="${esc(g.id)}"><span class="sym">+</span>Add button</button>`):''}</div></section>`).join('');
   const qk=pq&&!editing&&qWant[pq.k].includes(p.people?'person':p.items?'item':p.groups.some(g=>/^places$/i.test(g.name))&&p!==S.pages[0]?'place':'')?pq.k:'';
   $('#board').innerHTML=(qk?`<p class="qhint">${qk==='when'?'🕒 When…?':'📍 Where…?'} Tap ${p.people?'a person':p.items?'a thing':'a place'} to ask</p>`:'')+(gs||(editing?'':'<p class="empty">This page is empty. Hold Edit to add some buttons.</p>'))+(editing?'<button class="addg" data-act="addGroup">+ Add a group</button>':(p.people?`<div class="newg">${hold('group',null,'Add a new group of people')}</div>`:''));
 }
@@ -776,7 +802,8 @@ function renderPin(){
 function fitLetters(){const bd=$('#board');if(!document.body.classList.contains('lp')||editing)return;const m=$('#main'),gs=[...bd.querySelectorAll('.grid')];if(!gs.length)return;
   const cs=getComputedStyle(m),gap=innerWidth<641?6:8,W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(gs.length-1)*8-2-($('#spell').hidden?0:$('#spell').offsetHeight+10);
   const ns=gs.map(g=>g.querySelectorAll('.tile').length),mx=Math.max(1,...ns);let best=null;
-  for(let c=1;c<=mx;c++){const rows=ns.reduce((a,n)=>a+Math.ceil(n/c),0),w=(W-(c-1)*gap)/c,h=Math.min((H-(rows-gs.length)*gap)/rows,w*1.15),sc=Math.min(w,h);if(!best||sc>best.sc)best={c,h,sc}}
+  const qw=gs.length>=3&&S.settings.kbd==='qwerty'&&!page().numbers,wq=(W-9*gap)/10,cands=qw?[wq>=44?10:5]:Array.from({length:mx},(_,i)=>i+1);
+  for(const c of cands){const rows=ns.reduce((a,n)=>a+Math.ceil(n/c),0),w=(W-(c-1)*gap)/c,h=Math.min((H-(rows-gs.length)*gap)/rows,w*(qw?1.5:1.15)),sc=Math.min(w,h);if(!best||sc>best.sc)best={c,h,sc}}
   bd.style.setProperty('--lc',best.c);bd.style.setProperty('--lh',Math.max(24,Math.floor(best.h))+'px');bd.style.setProperty('--lg',gap+'px')}
 function renderTop(){
   const s=$('#said');s.classList.toggle('empty',!last);
@@ -805,13 +832,27 @@ function toast(msg,undo){
   $('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000);
 }
 var spellW='';
-function renderSpell(){const w=$('#spellW');if(w){w.textContent=spellW;w.scrollLeft=w.scrollWidth}}
+/* Numbers page sums: + − × ÷ = build a sum in the strip; = works it out (no eval) */
+let calcDone=false;
+const calcWords=t=>t.replace(/[+−×÷=]/g,o=>CALCW[o]).replace(/-/g,' minus ');
+function calcRun(t){const tk=t.trim().split(/ ([+−×÷]) /);if(tk.length<3||tk.some((x,i)=>i%2===0&&!/^-?\d+(\.\d+)?$/.test(x)))return null;
+  const v=[+tk[0]],o=[];for(let i=1;i<tk.length;i+=2){const op=tk[i],n=+tk[i+1];if(op==='×')v.push(v.pop()*n);else if(op==='÷'){if(n===0)return NaN;v.push(v.pop()/n)}else{o.push(op);v.push(n)}}
+  let r=v[0];o.forEach((op,i)=>{r=op==='+'?r+v[i+1]:r-v[i+1]});return Math.round(r*1e6)/1e6}
+function calcKey(o){let t=spellW.trim();
+  if(o==='='){if(calcDone)return speak(calcWords(spellW));const r=calcRun(t);if(r===null){toast('Tap a number, then + − × or ÷, then another number');return}
+    if(Number.isNaN(r)){toast("You can't divide by zero");speak("You can't divide by zero");return}
+    spellW=t+' = '+r;calcDone=true;renderSpell();speak(calcWords(spellW));return}
+  if(calcDone){t=String(spellW.split(' = ').pop());calcDone=false}
+  if(!t){toast('Tap a number first');return}
+  if(/[+−×÷]$/.test(t))t=t.slice(0,-2).trim();
+  spellW=t+' '+o+' ';renderSpell();speak(CALCW[o])}
+function renderSpell(){const kb=$('#kbdB');if(kb)kb.textContent=S.settings.kbd==='qwerty'?'ABC':'QWERTY';const w=$('#spellW');if(w){w.textContent=spellW;w.scrollLeft=w.scrollWidth}}
 let capT=0,spokeAt=0,alarmT=0;
 function alarm(t){const a=$('#alarm');$('#alarmT').textContent=t;a.hidden=false;const t0=Date.now();const loop=()=>{if(a.hidden)return;speak(t,S.settings,()=>{});if(Date.now()-t0<120000)alarmT=setTimeout(loop,5000);else stopAlarm()};loop()}
 function stopAlarm(){clearTimeout(alarmT);$('#alarm').hidden=true;try{synth&&synth.cancel()}catch(e){}try{CP.TextToSpeech&&CP.TextToSpeech.stop()}catch(e){}}
 let capReady=0;
 function caption(t,warn){const c=$('#cap');if(!c)return;if(!warn&&(S.settings.caption===false||document.body.classList.contains('lp')))return;c.classList.toggle('warn',!!warn);c.innerHTML=warn?esc(warn):esc(t);c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),warn?6000:3000)}
-function noSound(t){const c=$('#cap');caption('',null);c.classList.add('warn','on');c.innerHTML=(t&&S.settings.caption!==false?esc(t):'')+'<span class="w">🔇 No sound played. Check the volume, and on iPhone or iPad turn silent mode off.</span>';clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),6000)}
+function noSound(t){const c=$('#cap');caption('',null);c.classList.add('warn','on');c.innerHTML=(t&&S.settings.caption!==false?esc(t):'')+'<span class="w">'+(ANDROID?'🔇 The volume is off. Turn it up with the buttons on the side.':'🔇 No sound played. Check the volume, and on iPhone or iPad turn silent mode off.')+'</span>';clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),6000)}
 function showText(t){$('#showT').textContent=t;$('#show').classList.add('on')}
 $('#show').onclick=()=>$('#show').classList.remove('on');
 $('#alarm').onclick=stopAlarm;
@@ -929,7 +970,7 @@ function editBtn(gid,bid){
       <div class="pick" id="f-pick">
       <label class="f">Search, or type an emoji<input type="text" enterkeyhint="search" id="f-q" placeholder="e.g. tea, coat, happy, or 😀" autocomplete="off"></label>
       <div class="emo" id="f-emo"></div><div class="emo sy" id="f-sym2" aria-label="Mulberry symbols"></div>
-      <div class="row"><label class="sb" style="display:inline-flex;align-items:center">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label><button type="button" class="sb" data-d="noimg" id="f-noimg">Remove picture</button></div></div>
+      <div class="row">${photoBtns('')}<button type="button" class="sb" data-d="noimg" id="f-noimg">Remove picture</button></div></div>
       <input type="hidden" id="f-sym"></div></div>
     ${p.people&&gid!=='pin'?`<div style="margin-top:12px">${CTXH}</div>`:''}<button type="button" class="sb colb" id="f-colb"><i class="c-${esc(b.color||g.color)}"></i>Change colour</button><div id="f-cols" hidden>${swatches('bc',b.color,true)}</div></div>
     <div class="tp" data-panel="action" hidden><label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
@@ -972,7 +1013,7 @@ function editBtn(gid,bid){
       rb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();pressRec(e)}});
       rb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();releaseRec()}})}
      $('#f-aud').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6){toast('That audio file is too long. Keep it under a few seconds.');return}rec=f;recChanged=true;recState()};
-     $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-label'));if(c){img=c;$('#f-noimg').hidden=false;pv()}}catch(_){toast("That photo couldn't be opened")}};
+     $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-label'));if(c){img=c;$('#f-noimg').hidden=false;pv()}}catch(_){toast("That photo couldn't be opened")}};if($('#f-cam'))$('#f-cam').onchange=$('#f-img').onchange;
      if(isNew)$('#f-label').focus()},[['look','Look'],['sound','Sound'],['action','Action']]);
   function move(d){const i=g.buttons.findIndex(x=>x.id===b.id),j=i+mvBy+d;if(i<0||j<0||j>=g.buttons.length){toast(d<0?"It's already first":"It's already last");return}mvBy+=d;toast(mvBy?`Will move ${Math.abs(mvBy)} place${Math.abs(mvBy)>1?'s':''} ${mvBy<0?'earlier':'later'} when you tap Save`:'Back in its place')}
 }
@@ -1002,7 +1043,7 @@ function addPerson(gid){
   const p=page();let img='';const NEW='__new';
   const pv=()=>{$('#f-pv').innerHTML=img?`<img src="${img}" alt="">`:'👤'};
   openDlg('Add a person',
-   `<div class="row"><div class="pv c-yellow" id="f-pv"></div><label class="sb" style="display:inline-flex;align-items:center;min-height:56px">Take or choose a photo<input type="file" accept="image/*" id="f-img" hidden></label></div>
+   `<div class="row"><div class="pv c-yellow" id="f-pv"></div>${photoBtns(';min-height:56px')}</div>
     <label class="f">Name<input type="text" id="f-name" maxlength="30" placeholder="e.g. Ed, Mary, Dr Patel"></label>
 <label class="f">Things to ask them about <button type="button" class="inf" data-info="ctx" aria-label="More about things to ask">ⓘ</button><textarea id="f-ctx" rows="3" placeholder="One per line, e.g.
 school
@@ -1023,7 +1064,7 @@ How is the new puppy?"></textarea></label>
    ()=>{pv();
      $('#f-ng').oninput=()=>{const t=val('f-ng').trim();dlg.querySelectorAll('input[name=pg]').forEach(r=>{r.closest('label').style.opacity=t?'.45':'';if(t)r.checked=false})};
      dlg.querySelectorAll('input[name=pg]').forEach(r=>r.onchange=()=>{$('#f-ng').value='';dlg.querySelectorAll('#f-pgs label').forEach(l=>l.style.opacity='')});
-     $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-name'));if(c){img=c;pv()}}catch(_){toast("That photo couldn't be opened")}};
+     $('#f-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await cropPhoto(f,val('f-name'));if(c){img=c;pv()}}catch(_){toast("That photo couldn't be opened")}};if($('#f-cam'))$('#f-cam').onchange=$('#f-img').onchange;
      $('#f-name').focus()});
 }
 function keepRemoved(p,list){S.removed=list.map(([b,g])=>({b,gid:g.id,pid:p.id,at:Date.now()})).concat(S.removed||[]).slice(0,200)}
@@ -1093,7 +1134,8 @@ function addPeopleGroup(){
 function settingsDlg(tab){
   const s=S.settings;let sInit='';
   const radio=(name,opts,v)=>`<div class="sw">${opts.map(([k,n])=>`<label><input type="radio" name="${name}" value="${k}" ${v===k?'checked':''}>${n}</label>`).join('')}</div>`;
-  const vopts=voices.slice().sort((a,b)=>(/^en-GB/.test(b.lang)-/^en-GB/.test(a.lang))||(/^en/.test(b.lang)-/^en/.test(a.lang))||a.name.localeCompare(b.name)).map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  const nv=NATIVE&&nVoices&&nVoices.length,vsrc=nv?nativeVoiceList():voices;
+  const vopts=vsrc.slice().sort((a,b)=>(/^en-GB/.test(b.lang)-/^en-GB/.test(a.lang))||(/^en/.test(b.lang)-/^en/.test(a.lang))||a.name.localeCompare(b.name)).map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   openDlg('Settings',
    `<div class="tp" data-panel="display"><fieldset><legend>Button size</legend>${radio('sz',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']],s.size)}</fieldset>
     <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
@@ -1111,7 +1153,7 @@ function settingsDlg(tab){
      <p class="note" style="margin:0">Stops a shaky or repeated tap speaking twice. Set to 0 to turn it off.</p></fieldset>
     <fieldset><legend>Voice</legend>
      ${tts?`<label class="f">Speech engine<select id="s-eng"><option value="device" ${s.engine==='device'?'selected':''}>This device's voices (fastest)</option><option value="claude" ${s.engine==='claude'?'selected':''}>Claude voice</option></select></label>`:''}
-     ${synth?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
+     ${synth||nv?`<label class="f">Device voice<select id="s-voice"><option value="">Automatic (British English if available)</option>${vopts}</select></label>`:''}
      <label class="f"><span>Speed: <b id="s-rv">${(+s.rate).toFixed(1)}</b>×</span><input type="range" id="s-rate" min="0.6" max="1.4" step="0.1" value="${s.rate}"></label>
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
     <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
@@ -1170,7 +1212,7 @@ function settingsDlg(tab){
    ()=>{setTimeout(()=>{sInit=JSON.stringify(read())},0);if(tab){const t=dlg.querySelector(`[data-tab="${tab}"]`);if(t)t.click()}$('#dlgHx').innerHTML='<button class="sb pri" data-d="save">Save</button>';const f=$('#dlgB .df');if(f)f.remove();$('#s-abouttext').value=s.aboutText||'';$('#s-name').value=s.userName||'';{const tw=()=>{$('#s-tapw').style.display=$('#s-bar').checked?'':'none'};tw();$('#s-bar').addEventListener('change',tw)}{const sw=()=>{$('#s-aboutw').style.display=$('#s-about').checked?'':'none';if($('#s-about').checked&&!$('#s-abouttext').value.trim())$('#s-abouttext').value=ABOUT_T.replace('___',val('s-name').trim()||'___')};sw();$('#s-about').addEventListener('change',sw)}$('#s-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){$('#s-json').value=await f.text();dActs.restore()}};$('#s-rate').oninput=e=>$('#s-rv').textContent=(+e.target.value).toFixed(1);$('#s-guard').oninput=e=>$('#s-gv').textContent=(+e.target.value).toFixed(1);const pw=()=>{$('#s-pinw').hidden=picked('pr')!=='pin'};pw();dlg.querySelectorAll('input[name=pr]').forEach(r=>r.onchange=pw);$('#s-pin').value=s.pin||''},[['display','Display'],['speech','Speech'],['smart','Smart'],['family',setupList().every(x=>x[0])?'Setup':'Setup •'],['backup',document.querySelector('#setBtn.due')?'Backup •':'Backup'],['help','Help']]);
   function keepSet(){S.settings={...S.settings,...read()};save(null)}
   function protRead(){const pr=picked('pr')||'hold',pin=val('s-pin').replace(/\D/g,'');return{protect:pr==='pin'&&pin.length!==4?(S.settings.protect||'hold'):pr,pin:pr==='pin'&&pin.length===4?pin:(S.settings.pin||''),lock:pr==='hold'}}
-  function read(){return{userName:val('s-name').trim(),speakOnTap:$('#s-tap').checked,caption:$('#s-cap').checked,helpAlarm:$('#s-alarm').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:synth?val('s-voice'):'',sideLeft:picked('sd')==='l',homeBack:picked('hb')||'pause',topRow:$('#s-top').checked,idleHome:$('#s-idle').checked,swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,sbHide:+val('s-sbhide')||0,sbSize:picked('sbz')||'m',learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()}}
+  function read(){return{userName:val('s-name').trim(),speakOnTap:$('#s-tap').checked,caption:$('#s-cap').checked,helpAlarm:$('#s-alarm').checked,addToBar:$('#s-bar').checked,guard:+val('s-guard'),size:picked('sz')||'l',label:picked('lz')||'m',hc:$('#s-hc').checked,rate:+val('s-rate')||.9,engine:tts?val('s-eng'):'device',voice:$('#s-voice')?val('s-voice'):(S.settings.voice||''),sideLeft:picked('sd')==='l',homeBack:picked('hb')||'pause',topRow:$('#s-top').checked,idleHome:$('#s-idle').checked,swipePages:$('#s-swipe').checked,...protRead(),useRec:$('#s-rec').checked,smartOn:$('#s-smart').checked,sbHide:+val('s-sbhide')||0,sbSize:picked('sbz')||'m',learnOn:$('#s-learn').checked,aboutOn:$('#s-about').checked,aboutText:val('s-abouttext').trim()}}
 }
 function replaceAll(n,msg){
   if(msg)snapshot();S.pages.forEach(p=>gone.add(p.id));
@@ -1203,9 +1245,10 @@ let lastUse=Date.now();document.addEventListener('pointerdown',()=>{lastUse=Date
 setInterval(()=>{if(S.settings.idleHome===false||editing||dlg.open||Date.now()-lastUse<300000)return;const h=S.pages[0];lastUse=Date.now();spellW='';renderSpell();if(h&&cur!==h.id)go(h.id);document.body.classList.remove('nosb');smartStart()},20000);
 document.addEventListener('pointerdown',e=>{if(!homeT)return;if(e.target.closest('.tab'))return noHome();if(S.settings.homeBack==='pause'){clearTimeout(homeT);homeT=setTimeout(homeGo,8000)}},true);
 const ACT={
-  spellDel(){spellW=spellW.slice(0,-1);renderSpell()},
-  spellClr(){spellW='';renderSpell()},
-  spellSay(){if(!spellW){toast('Tap some letters first');return}speak(spellW.toLowerCase())},
+  spellDel(){calcDone=false;spellW=/ $/.test(spellW)?spellW.slice(0,-3):spellW.slice(0,-1);renderSpell()},
+  spellClr(){calcDone=false;spellW='';renderSpell()},
+  kbd(){S.settings.kbd=S.settings.kbd==='qwerty'?'abc':'qwerty';save();render();renderSpell()},
+  spellSay(){if(!spellW){toast('Tap some letters first');return}speak(calcWords(spellW.toLowerCase()))},
   page(a){go(a.dataset.p)},
   smartmore(){smartMore()},
   smart(a){const c=chips[+a.dataset.i];if(!c)return;
@@ -1224,7 +1267,8 @@ const ACT={
     const qp=qPhrase(b,g),qk=norm(b.label);if(qp)setQ(null);
     const t=qp||b.say||b.label||b.sym;
     if(b.act==='show'){showText(t);say(b.id,t);return}
-    if(page().letters&&g.id!=='pin'&&!b.say&&/^[a-z0-9]$/i.test(b.label||b.sym||'')){spellW+=(b.label||b.sym).toUpperCase();renderSpell()}
+    if(page().numbers&&g.id!=='pin'&&CALC.includes(b.label||b.sym)){calcKey(b.label||b.sym);return}
+    if(page().letters&&g.id!=='pin'&&!b.say&&/^[a-z0-9]$/i.test(b.label||b.sym||'')){if(calcDone){calcDone=false;spellW=''}spellW+=(b.label||b.sym).toUpperCase();renderSpell()}
     if(S.settings.helpAlarm&&(b.sym==='🆘'||/^help$/i.test(b.label||''))){caption(t);alarm(t);return}
     last={sym:b.sym,img:b.img,t,id:b.id};
     if(S.settings.addToBar)bar.push({label:b.label,sym:b.sym,img:b.img,say:t});
@@ -1289,8 +1333,17 @@ let tT2=null,tEl=null,tDone=false,tX=0,tY=0;
 const tEnd=()=>{clearTimeout(tT2);if(tEl)tEl.classList.remove('pressing');tEl=null};
 document.addEventListener('pointermove',e=>{if(tEl&&Math.hypot(e.clientX-tX,e.clientY-tY)>12)tEnd()});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,tEnd));
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile,.sc,.tab'))e.preventDefault()});
+/* a slow press still counts: Android drops the click after about half a second,
+   so a press that is held and released in place runs the button itself */
+let lp=null,lpAt=0;
+document.addEventListener('pointerdown',e=>{lp=null;if(editing||dlg.open)return;const el=e.target.closest('.tile[data-act],.sc[data-act],.tab[data-act],#spell .sb[data-act]');if(el&&!el.closest('[data-hold]'))lp={el,x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12)lp=null},true);
+document.addEventListener('pointercancel',()=>{lp=null},true);
+document.addEventListener('pointerup',e=>{const l=lp;lp=null;if(!l||editing||dlg.open||Date.now()-l.t<450)return;if(!l.el.isConnected||Math.hypot(e.clientX-l.x,e.clientY-l.y)>12)return;
+  lpAt=Date.now();const a=l.el;if(ACT[a.dataset.act]){lastTap=0;ACT[a.dataset.act](a)}},true);
 document.addEventListener('click',e=>{
+  if(lpAt&&Date.now()-lpAt<900&&e.target.closest('[data-act]')){lpAt=0;e.stopPropagation();e.preventDefault();return}
   if(tDone&&e.target.closest('.tile[data-act=tap]')){tDone=false;e.stopPropagation();return}
   const h=e.target.closest('[data-hold]');
   if(h&&!dlg.contains(h)){if(S.settings.protect==='pin')gate(()=>runHold(h));else if(!S.settings.lock)runHold(h);else if(!hDone)toast(h.dataset.hold==='settings'?'Hold Settings for a second to open it':'Hold for a second to add');hDone=false;return}
@@ -1320,6 +1373,10 @@ async function sync(){
     setSync('Saved on this device and synced to your account.');
   }catch(e){d.forEach(i=>dirty.add(i));x.forEach(i=>gone.add(i));setSync("Saved on this device. Couldn't sync to your account just now.")}
 }
+/* Android back button: close whatever is open, else go back to Home. Never leaves the app. */
+if(NATIVE&&CP.App)try{CP.App.addListener('backButton',()=>{const tv=document.querySelector('.tour');if(tv){const k=tv.querySelector('[data-t=skip]');k?k.click():tv.remove();return}
+  if(!$('#alarm').hidden){stopAlarm();return}if(dlg.open){closeDlg();return}if(editing){editing=false;render();toast('Saved');return}
+  const h=S.pages[0];if(h&&cur!==h.id){noHome();go(h.id)}})}catch(e){}
 if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();smartStart();
