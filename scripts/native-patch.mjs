@@ -42,4 +42,32 @@ patch('android/app/src/main/AndroidManifest.xml', s => {
 patch('android/app/src/main/AndroidManifest.xml', s => s.includes('android.media.action.IMAGE_CAPTURE') ? s :
   s.replace('</manifest>', `    <queries>\n        <intent>\n            <action android:name="android.media.action.IMAGE_CAPTURE" />\n        </intent>\n    </queries>\n</manifest>`), 'Android camera access');
 
+// App icon colours (Settings, Display): one launcher alias per colour on Android, alternate icon sets on iOS.
+// The pictures come from scripts/make_icons.py. Keep the names in step with ICON_COLS in index.html.
+const ICONS = ['Blue', 'Purple', 'Berry', 'Orange', 'Green', 'Charcoal'];
+patch('android/app/src/main/AndroidManifest.xml', s => {
+  if (s.includes('android:name=".IconTeal"')) return s;
+  const launcher = /\s*<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN" \/>\s*<category android:name="android\.intent\.category\.LAUNCHER" \/>\s*<\/intent-filter>\s*(<\/activity>)/;
+  if (!launcher.test(s)) return s;
+  s = s.replace(launcher, '\n        $1');
+  const alias = (n, on, icon) => `
+        <activity-alias
+            android:name=".Icon${n}"
+            android:enabled="${on}"
+            android:exported="true"
+            android:icon="@mipmap/${icon}"
+            android:roundIcon="@mipmap/${icon}_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>`;
+  return s.replace('</activity>', '</activity>\n' + alias('Teal', true, 'ic_launcher') + ICONS.map(n => alias(n, false, 'ic_launcher_' + n.toLowerCase())).join(''));
+}, 'Android icon colours');
+patch('ios/App/App.xcodeproj/project.pbxproj', s => s.includes('ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES') ? s :
+  s.replace(/^(\s*)ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;$/gm,
+    `$1ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;\n$1ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "${ICONS.map(n => 'Icon' + n).join(' ')}";\n$1ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;`), 'iOS icon colours');
+
 console.log(done.length ? `Patched: ${done.join(', ')}` : 'Nothing new to patch.');

@@ -6,6 +6,8 @@ import os, subprocess, sys, tempfile
 from PIL import Image
 
 TEAL, CORAL, MIST, WHITE = '#0E5E63', '#FF7A5C', '#DCEDEC', '#FFFFFF'
+# app icon colours the person can pick (Settings, Display). Keep in step with ICON_COLS in index.html
+COLOURS = {'Teal': TEAL, 'Blue': '#2F5FB3', 'Purple': '#6B4BB8', 'Berry': '#B8325A', 'Orange': '#C2501F', 'Green': '#3E7A28', 'Charcoal': '#1F2A2E'}
 
 def glyph(bg=TEAL):
     # 120 x 120 design grid: a white speech bubble made of four buttons, the first one coral
@@ -68,4 +70,23 @@ if __name__ == '__main__':
         png(svg(120, glyph(), TEAL), 1024, f'{ios}/AppIcon.appiconset/AppIcon-512@2x.png', opaque=True)
         for n in ('splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'):
             splash(2732, 2732, f'{ios}/Splash.imageset/{n}')
+    # colour choices: web home-screen icons, Android launcher aliases, iOS alternate icons
+    os.makedirs('icons', exist_ok=True)
+    for name, col in COLOURS.items():
+        png(svg(120, glyph(), col), 180, f'icons/icon-180-{name.lower()}.png', opaque=True, bg=col)
+        if name == 'Teal': continue
+        if os.path.isdir(res):
+            for d, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+                png(svg(120, glyph(), col, 'rounded'), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}.png')
+                png(svg(120, glyph(), col, 'circle', 0.86), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}_round.png')
+            for kind in ('', '_round'):
+                open(f'{res}/mipmap-anydpi-v26/ic_launcher_{name.lower()}{kind}.xml', 'w').write(
+                    '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                    f'    <background android:drawable="@color/ic_bg_{name.lower()}"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+            open(f'{res}/values/ic_icon_colours.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + ''.join(
+                f'    <color name="ic_bg_{n.lower()}">{c}</color>\n' for n, c in COLOURS.items() if n != 'Teal') + '</resources>\n')
+        if os.path.isdir(ios):
+            d = f'{ios}/Icon{name}.appiconset'; os.makedirs(d, exist_ok=True)
+            png(svg(120, glyph(), col), 1024, f'{d}/icon-1024.png', opaque=True, bg=col)
+            open(f'{d}/Contents.json', 'w').write('{\n  "images" : [ { "filename" : "icon-1024.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ],\n  "info" : { "author" : "xcode", "version" : 1 }\n}\n')
     print('Icons and splash screens made.')
