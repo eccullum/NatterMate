@@ -60,3 +60,7 @@ a `codemagic.yaml` will be added then.
 
 The app ID is `uk.co.nattermate.app` (in `capacitor.config.json`). It can be changed now, but **not after the
 first upload to the App Store or Google Play**.
+
+## Icons and splash screens
+
+All icons (website, Android, iOS) and the loading screens are made from one drawing by `scripts/make_icons.py` (needs `rsvg-convert` and Pillow). The results are committed, so there is nothing to run on Windows. If the Android or iOS folder is ever re-created with `npx cap add`, ask for the icons to be regenerated.
