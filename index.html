@@ -512,7 +512,7 @@ const TOUR=[['#board','The board','Tap a picture and it speaks. Buttons are grou
 /* ---------- first-run setup: name, age and gender (to pick starter buttons), About me, app icon colour, then the tour ---------- */
 const ICON_COLS={Teal:'#0E5E63',Blue:'#2F5FB3',Purple:'#6B4BB8',Berry:'#B8325A',Orange:'#C2501F',Green:'#3E7A28',Charcoal:'#1F2A2E'};
 function logoSvg(hi,col){const t=[[26,38],[64,38],[26,59],[64,59]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="30" height="17" rx="5" fill="${i===hi||hi===9?'#FF7A5C':'#DCEDEC'}"/>`).join('');
-  return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="${col||ICON_COLS.Teal}"/><g transform="translate(0 -4)"><path d="M26 28 H94 A10 10 0 0 1 104 38 V76 A10 10 0 0 1 94 86 H52 L34 100 L37 86 H26 A10 10 0 0 1 16 76 V38 A10 10 0 0 1 26 28 Z" fill="#fff"/>${t}</g></svg>`}
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="${col||ICON_COLS.Teal}"/><g transform="translate(0 2)"><path d="M26 28 H94 A10 10 0 0 1 104 38 V76 A10 10 0 0 1 94 86 H52 L34 100 L37 86 H26 A10 10 0 0 1 16 76 V38 A10 10 0 0 1 26 28 Z" fill="#fff"/>${t}</g></svg>`}
 const appIconP=()=>{try{return NATIVE&&window.Capacitor.isPluginAvailable('AppIcon')?CP.AppIcon:null}catch(e){return null}};
 function webIcon(){if(NATIVE)return;const n=(S.settings.iconCol||'Teal').toLowerCase(),l=document.querySelector('link[rel=apple-touch-icon]');if(l)l.href=n==='teal'?'icon-180.png':'icons/icon-180-'+n+'.png'}
 async function applyIcon(name,relaunch){S.settings.iconCol=name;save();webIcon();const A=appIconP();if(!A)return;

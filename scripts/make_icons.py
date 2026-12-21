@@ -11,7 +11,7 @@ COLOURS = {'Teal': TEAL, 'Blue': '#2F5FB3', 'Purple': '#6B4BB8', 'Berry': '#B832
 
 def glyph(bg=TEAL):
     # 120 x 120 design grid: a white speech bubble made of four buttons, the first one coral
-    return f'''<g transform="translate(0 -4)">
+    return f'''<g transform="translate(0 2)">
 <path d="M26 28 H94 A10 10 0 0 1 104 38 V76 A10 10 0 0 1 94 86 H52 L34 100 L37 86 H26 A10 10 0 0 1 16 76 V38 A10 10 0 0 1 26 28 Z" fill="{WHITE}"/>
 <rect x="26" y="38" width="30" height="17" rx="5" fill="{CORAL}"/><rect x="64" y="38" width="30" height="17" rx="5" fill="{MIST}"/>
 <rect x="26" y="59" width="30" height="17" rx="5" fill="{MIST}"/><rect x="64" y="59" width="30" height="17" rx="5" fill="{MIST}"/></g>'''
@@ -42,10 +42,10 @@ def splash(w, h, path, bg=TEAL):
 
 def android(bg, res, suffix=''):
     for d, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
-        png(svg(120, glyph(), bg, 'rounded'), px, f'{res}/mipmap-{d}/ic_launcher{suffix}.png')
-        png(svg(120, glyph(), bg, 'circle', 0.86), px, f'{res}/mipmap-{d}/ic_launcher{suffix}_round.png')
+        png(svg(120, glyph(), bg, 'rounded', 0.92), px, f'{res}/mipmap-{d}/ic_launcher{suffix}.png')
+        png(svg(120, glyph(), bg, 'circle', 0.8), px, f'{res}/mipmap-{d}/ic_launcher{suffix}_round.png')
         # adaptive icon foreground: 108dp canvas, artwork kept inside the 66dp safe circle
-        png(svg(108, glyph(), None, scale=0.68), int(px * 108 / 48), f'{res}/mipmap-{d}/ic_launcher{suffix}_foreground.png')
+        png(svg(108, glyph(), None, scale=0.58), int(px * 108 / 48), f'{res}/mipmap-{d}/ic_launcher{suffix}_foreground.png')
 
 if __name__ == '__main__':
     if len(sys.argv) > 2:  # one colour variant
@@ -77,8 +77,8 @@ if __name__ == '__main__':
         if name == 'Teal': continue
         if os.path.isdir(res):
             for d, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
-                png(svg(120, glyph(), col, 'rounded'), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}.png')
-                png(svg(120, glyph(), col, 'circle', 0.86), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}_round.png')
+                png(svg(120, glyph(), col, 'rounded', 0.92), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}.png')
+                png(svg(120, glyph(), col, 'circle', 0.8), px, f'{res}/mipmap-{d}/ic_launcher_{name.lower()}_round.png')
             for kind in ('', '_round'):
                 open(f'{res}/mipmap-anydpi-v26/ic_launcher_{name.lower()}{kind}.xml', 'w').write(
                     '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
