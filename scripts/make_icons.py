@@ -11,8 +11,8 @@ def glyph(bg=TEAL):
     # 120 x 120 design grid: a white speech bubble made of four buttons, the first one coral
     return f'''<g transform="translate(0 -4)">
 <path d="M26 28 H94 A10 10 0 0 1 104 38 V76 A10 10 0 0 1 94 86 H52 L34 100 L37 86 H26 A10 10 0 0 1 16 76 V38 A10 10 0 0 1 26 28 Z" fill="{WHITE}"/>
-<rect x="26" y="38" width="30" height="20" rx="5" fill="{CORAL}"/><rect x="64" y="38" width="30" height="20" rx="5" fill="{MIST}"/>
-<rect x="26" y="62" width="30" height="16" rx="5" fill="{MIST}"/><rect x="64" y="62" width="30" height="16" rx="5" fill="{MIST}"/></g>'''
+<rect x="26" y="38" width="30" height="17" rx="5" fill="{CORAL}"/><rect x="64" y="38" width="30" height="17" rx="5" fill="{MIST}"/>
+<rect x="26" y="59" width="30" height="17" rx="5" fill="{MIST}"/><rect x="64" y="59" width="30" height="17" rx="5" fill="{MIST}"/></g>'''
 
 def svg(size_units, inner, bg=None, shape='square', scale=1.0):
     s = size_units

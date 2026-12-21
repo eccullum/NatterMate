@@ -267,9 +267,10 @@ body.sbm .smart,body.sbl .smart{max-height:146px}@media(max-width:640px){body.sb
 <div class="smart" id="smart" aria-label="Suggestions" aria-live="polite"></div>
 <div class="wrap">
 <div id="cap" aria-live="polite"></div><div id="alarm" role="alertdialog" aria-label="Help needed" hidden><b>I need help</b><span id="alarmT"></span><small>Tap anywhere to stop</small></div>
-<main id="main"><div id="spell" hidden><div class="sw2" id="spellW" aria-live="polite"></div><button class="sb" data-act="spellDel" aria-label="Delete last letter">⌫</button><button class="sb" data-act="spellClr">Clear</button><button class="sb pri" data-act="spellSay">🔊 Say</button><button class="sb kbd" data-act="kbd" id="kbdB" aria-label="Change letter order">QWERTY</button></div>
+<main id="main"><div id="spell" hidden><div class="sw2" id="spellW" aria-live="polite"></div><button class="sb pri say" data-act="spellSay">🔊 Say</button><button class="sb kbd" data-act="kbd" id="kbdB" aria-label="Change letter order">QWERTY</button><button class="sb kbd" data-act="calcTg" id="calcB" aria-label="Show or hide the sum buttons">Calc</button></div>
   <div class="ptools"><span class="pth">Page tools</span><div class="ptr"><button class="sb" data-act="editPage" aria-label="Rename page">✏️ Rename</button><button class="sb" data-act="resetPage" id="resetBtn" aria-label="Reset page to default">↺ Reset</button><button class="sb dan" data-act="delPage" aria-label="Delete page">🗑 Delete</button></div></div>
   <div id="board"></div>
+  <div id="spellB" hidden><button class="sb" data-act="spellClr">Clear</button><button class="sb sp" data-act="spellSpace" id="spaceB">Space</button><button class="sb" data-act="spellDel" aria-label="Delete last letter">⌫</button></div>
   <p class="note" id="starterNote">Starter board: hold Edit page for a second to change any word, picture, colour or page.</p>
 </main>
 </div>
@@ -329,6 +330,11 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}legend{font-weight:700
 .lp:not(.editing) #board .grid.calc .tile[aria-label="0"]{grid-column:span 2}
 @media(max-width:640px){#spell .kbd{font-size:13px;padding:0 2px;min-width:0}}
 .tour .tsw{display:block;width:100%;min-height:48px;margin:0 0 12px}.tour .tsw[hidden]{display:none}
+/* spelling bar: Say is wide; Clear, Space and delete sit under the letters */
+#spell .say{flex:1 1 auto}#spell .kbd{flex:0 0 auto;min-width:92px}.np #spell #kbdB,.lp:not(.np) #spell #calcB{display:none}
+#spellB{display:flex;gap:8px;margin-top:10px}#spellB[hidden],.editing #spellB{display:none}#spellB .sb{flex:1;min-height:56px;font-size:20px}#spellB .sp{flex:2}.np #spaceB{display:none}
+@media(max-width:640px){#spell .say{flex:3 1 0}#spell .kbd{flex:1 1 0;min-width:0}#spellB{gap:6px;margin-top:8px}#spellB .sb{min-height:48px;font-size:18px}}
+.nocalc.lp:not(.editing) #board .grid.calc .tile[aria-label="0"]{grid-column:2}
 </style>
 <dialog id="dlg"><div class="dh"><div class="dhr"><h3 id="dlgT"></h3><span id="dlgHx" style="margin-left:auto;margin-right:8px;display:flex;gap:8px"></span><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgTabs" class="dtabs" role="tablist"></div></div><div id="dlgB"></div></dialog>
 <div class="show" id="show" role="button" aria-label="Close"><div><span id="showT"></span><small>Tap anywhere to close</small></div></div>
@@ -341,8 +347,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeImg=s=>typeof s==='string'&&(/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)||/^sym\/[a-z0-9-]+\.svg$/.test(s))?s:'';
 const COLS=[['yellow','Yellow'],['green','Green'],['blue','Blue'],['orange','Orange'],['pink','Pink'],['purple','Purple'],['red','Red'],['white','White']];
-const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,kbd:'abc',smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
-const APP_VERSION='21 Dec 2026 (84): starter tweaks, tidier spelling bar';
+const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,kbd:'abc',calc:true,smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
+const APP_VERSION='21 Dec 2026 (85): new spelling bar, Calc switch, space button';
 const MUG='data:image/webp;base64,UklGRiwSAABXRUJQVlA4WAoAAAAQAAAA/wAA/wAAQUxQSHgGAAABoEAB0PFGmhTp2rZt27aKtW3bh/bWONvW2nz7bNvIvdpI8s8hc519l2/mvBExAfDc//9jMcfqW45va3LZ510K392Oyzb8eNTRQQrIeRURMaUVj98eRERrJNPr+NtV8luFHh/nZBmBHpMqsDRGj1YH8d30hB+ybPKER305wjzhwxzSe0xgO449BE7m2EjgG9L7ntrN8RJ1z5dhIJWcV3i1nIRVgSF/JIE9GOyXCZwrPFhG4EoG6EdtZYC6TuKO9OzXiSMcsI2I5IBVBBYQHkwk4n042hBYjKOYi2gvvTIEluDwSyI6csB5Ypr0/KkyHHCT6MqyiZgpvexUcZbHRAeWvcRU6TWncnPkQ7IJhy2cGCG9V4j7wDmUcGfjaIBkHeH53Se+Z9lDXAXODURqgPD6IzmBoxaSr3LkSSD2gextZwlXfo6vqKYcS5EcJbxOSO4AxjIu4q4PQ+YIIim38A5RbTjeRHIiME5F8lWQfX0kz9kY8icTkVkY/O8TrjLC+5EKBsZQJJcA4xAkvwDZV7KI274M2WKIxDwMtktUbeFtQHIsMI5Dch0wtkRyF8je10E4MnIcJtKKc7xFtRJecyTnAmMBN/EhMNrCiRMg/NlEai6ObkjW4SiL5EDpfUlsBs6lxE3gDCGSs0rvFDGL5WPifZb5xDGQ/gUikOVLYhHLEuJz8V0lQli+J5ayvER8Jb7DRBjLW8QmlqnEDfGtJx77c4wjUgtwtCSwkfSGETiBoyGBr3LktIi9NuEVcRIJZRjsDsJqwwBHCBwvPPiawD0MsIzAOwEM/aiEQsJrQWFxhsJOAtsz2J8SOEV4sJ1qzACrqREMMJJaJb0i0Z7cBTkyXidacNh2EGOlB4M9fQ2sDV0ezvlyQNEYD+E5xQfLLEQ8lON35cxfqnLtFm3aBAZuTEPExxMCu7dp07B22VI5M/8eaBmBiD81BgVWnLWsQ/6qbQdMDftg08Hz92LwmTrDb53a/c1rS8b3alKuwIjQodlA+rkbDF76wZ7ryfjHDD+7acPMnpUDhJa/7fQPjkWiV3Tf3bVmWJ2MksrZccmOn9Druq59MqGOv4DyBr911ULvnXR4aTO7YGwNws5Z6P0Tto8vLJOmGx6hMa2jMwpLI+eoC2hY9+5Af0EUfTUFTXxvlF0IuTemoKnvDbFJoI8DTb63pPHsn6DhE0IMl2k7Gt+aZDTf/ShAa6TJpqAIE0uaq2iCDHCTuT5AKdY3VpIYvjFVQRTjY1O1lkO8qerKIdpUFeXwRH1X1Hfqub9u92pTr3IOzXl2HHg1MK/qfmudn1dMd4jo3tfdpjtEvNjPR3mIx2tpD13rMioP8UJF7WFCiPbQmqY9xDD14TL14Xj1uTtpD8OLaA8P+2kPp6ovrrB+wt/8YvfDZ4Bf6OcUAECR4fstLquajgCg+g9M+LmaADo7eFxl9QQFj7NgmKIgy36WR76KgmznOLCtpqBsLMdGVcEEjsu68r3MYBVQFQxgwF66skcwzNUVvM/wobIGMBxVViWGG8oKsNLnUBYkpS9RW9Hpc2rLmb4oZRXA9N9TVkuGi8pazLBJWccZVuqqAjKO1NU7HPVUVTGNIcZPUz77kXETaGohck7UVIibw1lAUQPSkHMrqMnvFQtZg9TU8Azy3vbTkW/7rcg9GrRzsVTV1uM+cSD7wwD1PPMgUN4uUF5iWe0NBeV9Dso7kVl51/OC7h6WBN1dLQ66O5obdPdqBlBdTCB4f9l8VhBUd7YVGFEuR7vYQHGRrzYAYwrEfWZVJzsYVBCJp/b88HHosEY5wLCCOAWGfu6/vwGUlsMRU+WTww5TZZTDV6YCpxjeM9YjMbxkrH1iGGys18TQ0FhTxJDLWM2kcA+MHZAohPfMBbuFMMBg84RQxGAVZXACTH5SBBOMNkkCaXmNljdVAD+A2d8SQBPDlXYa7wCY/hPjtTFe2RTD7QPzLzebs6oAMt42WihIsKNlsDuZRQCrzZXWEGRoP2asySDFEhGG+sYmBqgbb6RjmUGQHdMMdCkniLKf0zi3ioAwuyQa5nR+EGfjKKPsyQoCLXfOHNY6O4g0wzpTxAaBWAOfGmFvSRBs9nUur/d0kA1kW3O7d4sLzQbyrf6Ry2vFheYCGZd/6YE3sg6OyApy9mn56lXvkrx/bgkQd6H+a3fccXuBpHNfLmmdEcQeUKp6kw6Bf9jebepVLGKD5/7/r2xWUDggjgsAAFBFAJ0BKgABAAE+MRiKQyIhoRLZRWwgAwSzt3GjBkOIA/gDAAP0A/gCNxsPtHZr+YZu/Z7r+IcB/sj/7n1qfeBv4PMz9wHvGeeR6f/VXdFL6zOQMeaf8N4Cfzv+nfkZ0LyRb7PfsP7bxh7w3+K/3j8tuEHsP6AXqJ88/zv9q/Ifnd8QD8tuMGoAfy7++/8X0r/8f7p/bX+Qf4L/n/3f4D/45/TP97+xfu5e0D0Qf2NLXrVfUbKNlGyjZRn1dkaiqo5i9f7htciH0x6WwgyzNlztGg2Ng1WcvW6dDEBhjBOmUXe2HKX7s0CfxAH9D+hwxUL9oaI9P4UpMYzZ551NnP6Ez/yZYABK/b0vkIP9M8Wjtnv3t/FAwmAVW/ed/tCpC0VKLkZYMTCxXJ2oJ1/sSBhP6yemo0MFdB5h/VDME4ciT+z8Qbjq7bSvO/4QC/3U63B2TRc/RBGEWispbXnvdPigUPP2IVjiLfPkcAbSmlaUmkN22LfKT+SPmf7K/OfowPhS6EQPXMEEdOVUPMZp3dmudWxKyXEoqTnCdZkLQcFrxKlF7hSzgfo6tbvqPn5nORaYlQQFRdXlLdPt2aNkI9V84FWOyD9yxg2ElRQoe/9KZDKFYVPN2cNUC+oVkxso2LZw1LZYtpHxq5YEGh+yXNlD6928pzaTDunO5om2LxA4v3x9sSxJwtvXzQu0VYIwbQVGi5EOzehp9DoJFfel2//rRzj2nLfWq+o0zbMqoa+pch2AAP7fQYACe//TUicmXXBipGl8xXHKz//++l72991IXzZbX/+rgm6JGkU3qDuNd8V8Po+F4bM5+T//g2L//7+8Qu65YypR2h//exeaTk+/7/v/J24H9/5SNE9LVU9m2U0wb59peqhKF02TgeHirsFgMk1jQDn/8+hOVNZO+pcowqim8p+X4Ro3FCRgu5/+w3EJoFalvlLla8DfOalIYzlwGtNuXwSaqRXzg9RKzpQgK6bpKmjF2q+BMUh/6F/yEP//AnP//wFekNFNz2X2a5JWRfg++rtmf10Ay78TS6XCB80p5sqsOitY/yxSafs66IDONEmI6//TtSbz+05wS7VzpXhAoGKy7zVLEIwnJ//8bObwsTA9l0ctLP4HBaecXtoh4KmVswPy7YjnQxiPl31uBZzXpGjNyDuJJbyeHRvVIkDVB5kvAkKJF4rk0ivz4bhizgWD1+2HKrlRrTT8EmBRvk4wKluFCAPXf6AYZRNevV94iItE91Xg8FZaDg56sL+BGqEuS+1qmYgba6UeH8nZwZbYkCA6xE5wHpfLM/w6sv65mXtOceXsFN9AG958g/bMoCKNDYtThZuqpIGaaxahff/0hz0qCiSj41xRG6PyzRVhQTAXP0dSdZhJF/HYPfNoKhMqDX1+hHLcSI0+gK/HvEOZ93vlzjx+npMAGidAuSVazxsJhWWc1bw5xwb8bw/cCtirQQH/iXjXCAohWGjQweB1RdaByDKnjLSmbx5LMQGal/OsbceyOf+iIIa6MQ5M/VKB8VQhD/6dbepyQncv+mXjmuXdevrFYW2jQFz6bhHz3OoNDs9j7Plz+XhG/eooz39WM4v7cAB8bcM0TFFQ9KoSTsR0F2aQpQR2BCv3DShHsXsZIeS8Dd/ITjegAP/B5P5jQa7ESIRc/6vAT+lvoAnIjm+yUGAZ74MWPtdnr6x+YUvp5sETHWU2Hidq8TfFMP/+WpshwOFStbNf0KvAb06nYLCuX3RtxkeLd61UlNo3Jof6mWEonwDHW05jDAqHsbga4u1fPgdZRb8HI75KcmUzTUR9+LDf+HhT/xOIPQvFtawfxEIG5BPSvYsl+T3R73CoM8G+VgAAwIMb1OASwBTbN534PwPyuDhZ2VVjBMcLEgrVyWS0sYRbdt0MC3D+++710nNYc4Yn60MTSjP+Jk6igXIXDZGCp2azGg24OvSmXqu4VHjslloBZax6IlT347yrqfz6chsOwO34yJkFSsPaY0x3E3rtC6KePI1X92jaGgCR43sdO1KZQKQf4DsVLTSJ4OvS4yYnekH7/K6b+PS9cn00/RlXpDFN1DoI+Tw0sBTXVrVasAOrwVN7WucIrz8pI2Cj4AiyZYvB6OymAwSGAhItp0pn+abvBAzRd19cvlpM0s2LqXueFwK6vtdqK1jGqGbVfEBO2tzFYgXeUYxux9k/zB3GEO5cB7qVFWyBYAC4QmVIY9PiwqcCTpz3/Pmiwt2Wq06MUZz83ZZuhkBswPWdHnA0/HPJ1yexozF6YYPGSawGhLoJFPAKY88Ip3K//wqegYIBVx6e4YMLiBP7owkJ6mIQ477J9/we2LzM/JNEtdU3Zh926dsLkNqmF7XceGN9GvAzfX8UwWFH+NXofDz4lQ/Kv9OiRuREgY4zXKd92XYFr88DlqQsUJHDeHU/kr8OwFn7TJcJKTWvs2oMy7b3+eDj8RoV25XM3bdSGWLzXHbCLLhM7EiSDZg8QAZlgCpIQ86DxNaic/Q+msGGXI91AG/YXfHjbH1FdJSCY7f3I5TX7ICR+l38l1vEXSZBocKePB1VSZfVdcsJUXmgAB0KN8hJBc7UYn/8qjYg+bvyfMGVLKZzzbFTl9ji/DqyfYbvD490/ZCxdj/vGXWsiM4funG5lbdjyRLhPix2MBOvnhltzHBS+JEbuEjUY1jVFZvusFYhX63x+CBzzmkCa5H/MGFMbaiOa0ETVjkP4+UfRHgZnUcRVVMYCxgR+ZcYFelc9hovJjqDkKGF1g3IAU27bL9ABnhxMsee7obtSzuNuF/DI4/w3/fg/ndTmolWRdNAjiPWarhOOmnGdwOwZb4kZBEx6qhw6LiGp9nuZ5cbi5Rv5xZ12cax+j5BBeQ5dQGRugP9XO21e6j+tcVwGMkOQ5PJtws9TE6iOt6rn5gcO4/PNSjHdTh91eCRtWL5n5ydHqoFnRs5bzeiiU9dNCA6MWYCK0UEryaTE8B6/TN6eU/6l56lRCXc9kfhADmIjYuog9RY7AgmHwJlB0pQhVCjVcRt6vGgX7oDn1/jjxFvML8fScH7gefA4QiIRWvVkOuy2FO9LZM30PWE9e3Xpyh/ZW66cEgbAFyDSA14Ch0z/gvHhG11JpHBgqmw9qzvV5k2+Hb7sXS7bnHHi/4hyafaD3FOh9O/LfBiBBmESfWrGQHzazyH4D+YcIE5Z0cf0olcwqC8vyCHlDYz+P3hohbo2fxnMddhnH2rz8PMP23DnOEFtmuvyJ9NjcCr3Rgf0CNBitCNvekbRNCn9FJ/allf/Tn+DfR3TTXwoJ0FuAuc4NWbXXc3rrr+z9oUbBdmlbEz1dU0CSedNt7cAhyMcYyAy5PeVReqDpHaNFmpVih/VWCI5B3jQRahJB1nCJcZzMYNH3t5UFQhuo1K/+TirgDfS+pZ7uxkeMRpSUDtLr8ovrvs66f8c+fEIAMbE81LFIsHOaG1527ATTmSVUAULg15F7ylAF5Qx1QKgcZk+Y8xREBDFARx9xQWF6ksg2K9bJyiH1d+0uUqAZWUCdFylw639K43ydT45FsyS+fgp620XZP94kAuVr8LTEAtRKdsTjZzf4T0r4AARIrPIRZSSSeycR8BnoCO2im11QHpSGCeGcN5zQwQ+MS2vNLQlfbAbFcf+WbgK8YOy0saEtTALLGWTiJQ7yYmKlZ80zrz+c6i8Htxouv+H5oFrkD0tePfsG0R2JfLyYixKs9ArrDhEISe4vB+IkCzW6JJYPjCJcqfnqEHkyii8kx4/TcL6xATpdLWe2XiwqzZVycwC/7kag6zgisFxvW36Df2kl0S9TL6wh30ott0oCo9hMogGE0ZEnv9xdzwDgw0OrHMNoG4DeIXf0Wf6baf1CmStrT9WGogGlnjJzIzr58OB5lOwaYQWKwKP2X2CggcY+LIwBJoSsnHtdACgswb36Z+9r9f4pbQAAAAAAAAAA==';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -381,8 +387,8 @@ P('House',[
       G('Accessories','purple',[['Glasses','👓'],['Handbag','👜'],['Purse','👛'],['Keys','🔑'],['Phone','📱'],['Watch','⌚'],['Hearing aid','🦻'],['Walking stick','🦯'],['Remote','📺'],['Charger','🔌'],['Headphones','🎧']])],{items:true,color:'purple'}),
     P('Health',[
       G('Where it hurts','red',[['Head','🧠'],['Chest','🫀'],['Tummy','🤢'],['Back','🧍'],['Arm','💪'],['Leg','🦵'],['Hand','🤚'],['Foot','🦶']]),
-      G('Feeling','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎'],['Hot','🥵'],['Cold','🥶']]),
-      G('Medicine','white',[['Tablets','💊'],['Doctor','🩺'],['Dizzy','💫'],['Feel sick','🤮']])],{color:'red'}),
+      G('Feeling','blue',[['A little','🤏'],['A lot','‼️'],['Better','👍'],['Worse','👎'],['Hot','🥵'],['Cold','🥶'],['Dizzy','💫'],['Feel sick','🤮']]),
+      G('Medicine','white',[['Tablets','💊'],['Doctor','🩺']])],{color:'red'}),
     P('Letters',[G('It starts with…','white',abc)],{letters:true}),
     P('Numbers',[G('Numbers','white','0123456789'.split('').map(n=>['',n])),G('Sums','blue',CALC.map(o=>['',o]))],{letters:true,numbers:true})
   ]};
@@ -794,14 +800,15 @@ function renderTabs(){
 const QW='QWERTYUIOPASDFGHJKLZXCVBNM';
 /* Numbers page: a calculator keypad (display only; the saved order is untouched) */
 function calcLayout(p){if(!p.numbers||editing)return null;const all=p.groups.flatMap(g=>g.buttons.map(b=>[b,g])),f=k=>all.find(([b])=>(b.label||b.sym)===k);
-  const cells=['7','8','9','÷','4','5','6','×','1','2','3','−','0','=','+'].map(f);if(cells.some(c=>!c))return null;const used=new Set(cells.map(c=>c[0]));return cells.concat(all.filter(([b])=>!used.has(b)))}
+  const ord=S.settings.calc===false?['7','8','9','4','5','6','1','2','3','0']:['7','8','9','÷','4','5','6','×','1','2','3','−','0','=','+'],cells=ord.map(f);if(cells.some(c=>!c))return null;
+  if(S.settings.calc===false){const used=new Set(cells.map(c=>c[0]));return cells.concat(all.filter(([b])=>!used.has(b)&&!CALC.includes(b.label||b.sym)))}const used=new Set(cells.map(c=>c[0]));return cells.concat(all.filter(([b])=>!used.has(b)))}
 /* Letters page: ABC or QWERTY order (display only; the saved order is untouched) */
 function kbdRows(p,g){if(!p.letters||p.numbers||editing||S.settings.kbd!=='qwerty')return[g.buttons];const k=b=>QW.indexOf(String(b.label||b.sym).toUpperCase()),L=g.buttons.filter(b=>k(b)>-1&&String(b.label||b.sym).length===1);if(L.length<20)return[g.buttons];
   const rest=g.buttons.filter(b=>!L.includes(b)),srt=L.sort((a,b)=>k(a)-k(b)),rows=[srt.filter(b=>k(b)<10),srt.filter(b=>k(b)>=10&&k(b)<19),srt.filter(b=>k(b)>=19)];if(rest.length)rows.push(rest);return rows.filter(r=>r.length)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(()=>fitLabs(),50));
 function fitLabs(){document.querySelectorAll('.tile .lab').forEach(l=>{l.style.fontSize='';if(l.scrollWidth<=l.clientWidth+1)return;const f=parseFloat(getComputedStyle(l).fontSize);l.style.fontSize=Math.max(10,Math.floor(f*l.clientWidth/l.scrollWidth*.97))+'px'})}
 function renderBoard(){
-  const p=page();document.body.classList.toggle('lp',!!p.letters);document.body.classList.toggle('np',!!p.numbers);if(p.letters&&p.id!==window._spPg){window._spPg=p.id;if(typeof spellW==='string'){spellW='';setTimeout(renderSpell,0)}}$('#spell').hidden=!p.letters;document.body.classList.toggle('pp',!!p.people);requestAnimationFrame(()=>{fitLetters();fitLabs()});
+  const p=page();document.body.classList.toggle('lp',!!p.letters);document.body.classList.toggle('np',!!p.numbers);if(p.letters&&p.id!==window._spPg){window._spPg=p.id;if(typeof spellW==='string'){spellW='';setTimeout(renderSpell,0)}}$('#spell').hidden=!p.letters;$('#spellB').hidden=!p.letters;document.body.classList.toggle('pp',!!p.people);requestAnimationFrame(()=>{fitLetters();fitLabs()});
   const hold=(what,g,label)=>editing?`<button class="hadd" data-act="${what==='person'?'addperson':'addpgroup'}"${g?` data-g="${esc(g.id)}"`:''} aria-label="${esc(label)}">${what==='person'?'+ Add person':'+ New group'}</button>`:'';
   const cl=calcLayout(p),gs=cl?`<section class="grp"><div class="grid calc">${cl.map(([b,g])=>tile(b,g)).join('')}</div></section>`:p.groups.map(g=>`<section class="grp"><h2 class="gh">${editing?`<button class="gpill gname c-${esc(g.color)}" data-act="editGroup" data-g="${esc(g.id)}" aria-label="Rename group ${esc(g.name)}">${esc(g.name)}<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="sb gcol" data-act="groupColour" data-g="${esc(g.id)}"><i class="c-${esc(g.color)}"></i>Colour</button>`:`<span class="gpill c-${esc(g.color)}">${esc(g.name)}</span>`}</h2>
     ${p.people&&!g.buttons.length&&!editing?'<p class="pempty">No one here yet. Tap Edit page, then + Add person.</p>':''}
@@ -815,9 +822,9 @@ function renderPin(){
   $('#pin').hidden=!S.pin.buttons.length&&!about&&!editing;
 }
 function fitLetters(){const bd=$('#board');if(!document.body.classList.contains('lp')||editing)return;const m=$('#main'),gs=[...bd.querySelectorAll('.grid')];if(!gs.length)return;
-  const cs=getComputedStyle(m),gap=innerWidth<641?6:8,W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(gs.length-1)*8-2-($('#spell').hidden?0:$('#spell').offsetHeight+10);
+  const cs=getComputedStyle(m),gap=innerWidth<641?6:8,W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(gs.length-1)*8-2-($('#spell').hidden?0:$('#spell').offsetHeight+10)-($('#spellB').hidden?0:$('#spellB').offsetHeight+10);
   let ns=gs.map(g=>g.querySelectorAll('.tile').length);const mx=Math.max(1,...ns);let best=null;
-  const qw=!!bd.querySelector('.qr'),calc=!!bd.querySelector('.calc');if(calc)ns[0]+=1;const cands=qw?[10]:calc?[4]:Array.from({length:mx},(_,i)=>i+1);
+  const qw=!!bd.querySelector('.qr'),calc=!!bd.querySelector('.calc');if(calc&&S.settings.calc!==false)ns[0]+=1;const cands=qw?[10]:calc?[S.settings.calc===false?3:4]:Array.from({length:mx},(_,i)=>i+1);
   for(const c of cands){const rows=ns.reduce((a,n)=>a+Math.ceil(n/c),0),w=(W-(c-1)*gap)/c,h=Math.min((H-(rows-gs.length)*gap)/rows,w*(qw?2:calc?1:1.15)),sc=Math.min(w,h);if(!best||sc>best.sc)best={c,h,sc}}
   bd.style.setProperty('--lc',best.c);bd.style.setProperty('--kw',Math.floor((W-(best.c-1)*gap)/best.c)+'px');bd.style.setProperty('--lh',Math.max(24,Math.floor(best.h))+'px');bd.style.setProperty('--lg',gap+'px')}
 function renderTop(){
@@ -830,7 +837,7 @@ function render(){
   const st=S.settings,r=document.documentElement.style;
   const phone=innerWidth<641,bs=(phone?PHONE_SIZES:SIZES)[st.size]||(phone?116:136);
   r.setProperty('--bs',bs+'px');r.setProperty('--ls',Math.round(Math.min(LABELS[st.label]||19,phone?Math.max(12,bs*.2):99))+'px');
-  const c=document.body.classList;c.toggle('editing',editing);c.toggle('sideleft',!!st.sideLeft);c.toggle('swipe',!!st.swipePages);c.toggle('nosmart',st.smartOn===false);c.toggle('noquick',st.topRow===false);c.toggle('sbm',(st.sbSize||'m')==='m');c.toggle('sbl',st.sbSize==='l');c.toggle('hc',!!st.hc);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
+  const c=document.body.classList;c.toggle('editing',editing);c.toggle('sideleft',!!st.sideLeft);c.toggle('swipe',!!st.swipePages);c.toggle('nosmart',st.smartOn===false);c.toggle('noquick',st.topRow===false);c.toggle('sbm',(st.sbSize||'m')==='m');c.toggle('sbl',st.sbSize==='l');c.toggle('hc',!!st.hc);c.toggle('nocalc',st.calc===false);c.toggle('strip-on',!!st.addToBar);c.toggle('nostrip',!st.addToBar);
   $('#editBtn').classList.toggle('on',editing);$('#editBtn').setAttribute('aria-pressed',editing);
   $('#starterNote').hidden=S.updated>0;
   {const t=lastBk(),old=!t||Date.now()-t>14*864e5,due=old&&S.updated>0&&S.updated>t,sb=$('#setBtn');sb.classList.toggle('due',due);sb.title=due?'Back up the board: Settings, Download backup file':''}
@@ -861,7 +868,7 @@ function calcKey(o){let t=spellW.trim();
   if(!t){toast('Tap a number first');return}
   if(/[+−×÷]$/.test(t))t=t.slice(0,-2).trim();
   spellW=t+' '+o+' ';renderSpell();speak(CALCW[o])}
-function renderSpell(){const kb=$('#kbdB');if(kb)kb.textContent=S.settings.kbd==='qwerty'?'ABC':'QWERTY';const w=$('#spellW');if(w){w.textContent=spellW;w.scrollLeft=spellW?w.scrollWidth:0}}
+function renderSpell(){const kb=$('#kbdB');if(kb)kb.textContent=S.settings.kbd==='qwerty'?'ABC':'QWERTY';const cb=$('#calcB');if(cb){cb.textContent=S.settings.calc===false?'Calc off':'Calc on';cb.setAttribute('aria-pressed',S.settings.calc!==false)}const w=$('#spellW');if(w){w.textContent=spellW;w.scrollLeft=spellW?w.scrollWidth:0}}
 let capT=0,spokeAt=0,alarmT=0;
 function alarm(t){const a=$('#alarm');$('#alarmT').textContent=t;a.hidden=false;const t0=Date.now();const loop=()=>{if(a.hidden)return;speak(t,S.settings,()=>{});if(Date.now()-t0<120000)alarmT=setTimeout(loop,5000);else stopAlarm()};loop()}
 function stopAlarm(){clearTimeout(alarmT);$('#alarm').hidden=true;try{synth&&synth.cancel()}catch(e){}try{CP.TextToSpeech&&CP.TextToSpeech.stop()}catch(e){}}
@@ -1260,7 +1267,9 @@ let lastUse=Date.now();document.addEventListener('pointerdown',()=>{lastUse=Date
 setInterval(()=>{if(S.settings.idleHome===false||editing||dlg.open||Date.now()-lastUse<300000)return;const h=S.pages[0];lastUse=Date.now();spellW='';renderSpell();if(h&&cur!==h.id)go(h.id);document.body.classList.remove('nosb');smartStart()},20000);
 document.addEventListener('pointerdown',e=>{if(!homeT)return;if(e.target.closest('.tab'))return noHome();if(S.settings.homeBack==='pause'){clearTimeout(homeT);homeT=setTimeout(homeGo,8000)}},true);
 const ACT={
-  spellDel(){calcDone=false;spellW=/ $/.test(spellW)?spellW.slice(0,-3):spellW.slice(0,-1);renderSpell()},
+  spellDel(){calcDone=false;spellW=/ [+−×÷=] $/.test(spellW)?spellW.slice(0,-3):spellW.slice(0,-1);renderSpell()},
+  spellSpace(){calcDone=false;if(spellW&&!/ $/.test(spellW))spellW+=' ';renderSpell()},
+  calcTg(){S.settings.calc=S.settings.calc===false;save();render();renderSpell()},
   spellClr(){calcDone=false;spellW='';renderSpell()},
   kbd(){S.settings.kbd=S.settings.kbd==='qwerty'?'abc':'qwerty';save();render();renderSpell()},
   spellSay(){if(!spellW){toast('Tap some letters first');return}speak(calcWords(spellW.toLowerCase()))},
@@ -1352,7 +1361,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile,.sc,.tab'
 /* a slow press still counts: Android drops the click after about half a second,
    so a press that is held and released in place runs the button itself */
 let lp=null,lpAt=0;
-document.addEventListener('pointerdown',e=>{lp=null;if(editing||dlg.open)return;const el=e.target.closest('.tile[data-act],.sc[data-act],.tab[data-act],#spell .sb[data-act]');if(el&&!el.closest('[data-hold]'))lp={el,x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.addEventListener('pointerdown',e=>{lp=null;if(editing||dlg.open)return;const el=e.target.closest('.tile[data-act],.sc[data-act],.tab[data-act],#spell .sb[data-act],#spellB .sb[data-act]');if(el&&!el.closest('[data-hold]'))lp={el,x:e.clientX,y:e.clientY,t:Date.now()}},true);
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>12)lp=null},true);
 document.addEventListener('pointercancel',()=>{lp=null},true);
 document.addEventListener('pointerup',e=>{const l=lp;lp=null;if(!l||editing||dlg.open||Date.now()-l.t<450)return;if(!l.el.isConnected||Math.hypot(e.clientX-l.x,e.clientY-l.y)>12)return;
