@@ -38,4 +38,8 @@ patch('android/app/src/main/AndroidManifest.xml', s => {
   return add ? s.replace(/(<manifest[^>]*>\s*)/, `$1\n${add}`) : s;
 }, 'Android microphone permission');
 
+// Android 11+: let the app see the camera app, or "Take a photo" falls back to the gallery
+patch('android/app/src/main/AndroidManifest.xml', s => s.includes('android.media.action.IMAGE_CAPTURE') ? s :
+  s.replace('</manifest>', `    <queries>\n        <intent>\n            <action android:name="android.media.action.IMAGE_CAPTURE" />\n        </intent>\n    </queries>\n</manifest>`), 'Android camera access');
+
 console.log(done.length ? `Patched: ${done.join(', ')}` : 'Nothing new to patch.');
