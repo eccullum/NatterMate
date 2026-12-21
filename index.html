@@ -350,6 +350,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}legend{font-weight:700
 .wiz .swb svg{width:64px;height:64px}.wiz .swb[aria-pressed=true]{border-color:#FF7A5C;background:light-dark(#FFE6DE,#3a231c)}
 .wiz .row{flex:none;display:flex;gap:10px;align-items:center;margin-top:16px}.wiz .row .sp{flex:1}.wiz .row .sb{min-height:56px;font-size:18px;padding:0 20px}
 .icsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.icsw .swb{border:2px solid transparent;border-radius:14px;background:transparent;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:14px;color:var(--ink)}.icsw .swb svg{width:48px;height:48px}.icsw .swb[aria-pressed=true]{border-color:#FF7A5C;background:light-dark(#FFE6DE,#3a231c)}
+.wiz .o4{grid-template-columns:repeat(4,minmax(0,1fr))}.wiz .o3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:640px){.wiz .o4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wiz .wpv{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);position:relative}.wiz .wpvi{transform-origin:0 0;padding:10px;box-sizing:border-box;pointer-events:none}
+.wiz .wpg{margin-bottom:10px}.wiz .wpg .gpill{display:inline-block;margin:0 0 8px}.wiz .wpv .tile{font-size:var(--ls)}
 </style>
 <dialog id="dlg"><div class="dh"><div class="dhr"><h3 id="dlgT"></h3><span id="dlgHx" style="margin-left:auto;margin-right:8px;display:flex;gap:8px"></span><button class="sb" data-d="cancel" aria-label="Close">✕</button></div><div id="dlgTabs" class="dtabs" role="tablist"></div></div><div id="dlgB"></div></dialog>
 <div class="show" id="show" role="button" aria-label="Close"><div><span id="showT"></span><small>Tap anywhere to close</small></div></div>
@@ -363,7 +366,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeImg=s=>typeof s==='string'&&(/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)||/^sym\/[a-z0-9-]+\.svg$/.test(s))?s:'';
 const COLS=[['yellow','Yellow'],['green','Green'],['blue','Blue'],['orange','Orange'],['pink','Pink'],['purple','Purple'],['red','Red'],['white','White']];
 const DEF_SET={speakOnTap:true,addToBar:false,size:'l',label:'m',rate:.9,engine:'device',voice:'',lock:true,guard:.8,hc:false,swipePages:false,sideLeft:false,homeBack:'pause',idleHome:true,caption:true,helpAlarm:false,userName:'',topRow:true,sbHide:0,sbSize:'m',protect:'hold',pin:'',useRec:true,kbd:'abc',calc:true,iconCol:'Teal',ageGroup:'',gender:'',smartOn:true,learnOn:true,aboutOn:false,aboutText:''};
-const APP_VERSION='21 Dec 2026 (87): setup tweaks, pronouns, tour you can tap through';
+const APP_VERSION='21 Dec 2026 (88): faster first tap, Favourites, size step in setup';
 const MUG='data:image/webp;base64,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';
 const SIZES={s:96,m:116,l:136,xl:172},PHONE_SIZES={s:60,m:78,l:116,xl:150},LABELS={s:16,m:19,l:23};
 
@@ -377,7 +380,7 @@ function starter0(){
   const P=(name,groups,x={})=>({id:uid(),name,groups,...x});
   const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['',l]);
   return {v:2,updated:0,setupDue:true,settings:{...DEF_SET},mig:{coffee:true,people:true,chat:true,help:true,iwant:true,whenwhere:true,links:true,items:true,pcols:true,places:true,emoji1:true,emoji2:true,emoji3:true,food:true,feel1:true,house1:true,sym1:true,tea1:true,pcols2:true,calc1:true},
-    pin:{id:'pin',name:'Always on screen',color:'white',buttons:[
+    pin:{id:'pin',name:'Favourites',color:'white',buttons:[
       B('Yes','✅',{color:'green'}),B('No','❌',{color:'red'}),B('Not sure','🤷',{say:"I'm not sure"}),B('Repeat','🔁',{color:'blue',say:'Say that again'}),B('Help','🆘',{color:'red',say:'Help me, please'})]},
     pages:[
     P('Home',[
@@ -502,8 +505,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.inf');if(!b)ret
   const host=b.closest('fieldset,label,.f')||b.parentNode,ex=host.parentNode.querySelector(`.infox[data-for="${b.dataset.info}"]`);
   if(ex){ex.remove();return}const p=document.createElement('p');p.className='infox';p.dataset.for=b.dataset.info;p.textContent=INFO[b.dataset.info]||'';
   if(host.tagName==='FIELDSET'){const lg=host.querySelector('legend');lg.after(p)}else host.after(p)},true);
-const TOUR=[['#board','The board','Tap a picture and it speaks. Buttons are grouped by colour.'],
-  ['.quick','Top row','Yes, No, Not sure, Repeat and Help stay on screen on every page. Turn it on or off below. You can change this later in Settings.','topRow'],
+const TOUR=[['#board','The board','Tap a picture and it speaks. Try one now. Buttons are grouped by colour.'],
+  ['.quick','Favourites','Favourites stay on screen on every page. To change them, hold Edit page, then tap a favourite to change it or + Add to add one. Turn them on or off below, or later in Settings → Display.','topRow'],
   ['.smart','Smart bar','Suggestions for what to say next, which learn from what gets used. Turn it on or off below. In Settings → Smart, you can also set it to tuck away after a while.','smartOn'],
   ['#tabs','Pages','Tap to switch page. Button colours match the pages they’re related to.'],
   ['#setBtn','Settings','Hold for a second to open. Change the voice and how the board looks, run the setup again, back up the board, and find help.'],
@@ -538,30 +541,39 @@ function tailor(st,age,gen){const young=age==='child'||age==='teen',f=gen==='f',
 /* pronouns: only when a gender is chosen; otherwise wording avoids pronouns */
 function pron(g){g=g===undefined?S.settings.gender:g;return g==='f'?{sub:'she',obj:'her',pos:'her'}:g==='m'?{sub:'he',obj:'him',pos:'his'}:null}
 function setupWizard(){const first=!!S.setupDue,st=S.settings;
-  const W={i:0,name:st.userName||'',age:st.ageGroup||'',gen:st.gender||'',aboutOn:first?true:!!st.aboutOn,about:st.aboutText||'',aEd:!!(st.aboutText||'').trim(),icon:st.iconCol||'Teal',rebuild:false};
+  const W={i:0,size:st.size||'l',label:st.label||'m',name:st.userName||'',age:st.ageGroup||'',gen:st.gender||'',aboutOn:first?true:!!st.aboutOn,about:st.aboutText||'',aEd:!!(st.aboutText||'').trim(),icon:st.iconCol||'Teal',rebuild:false};
   const defAbout=()=>(W.name.trim()?'My name is '+W.name.trim()+'. ':'')+'I find it hard to speak, so I use this app to talk. Please give me time.';
   const ov=document.createElement('div');ov.className='wiz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','wizT');document.body.appendChild(ov);
   const who=()=>W.name.trim()||'the user',opt=(k,v,l)=>`<button type="button" class="opt" data-k="${k}" data-v="${v}" aria-pressed="${W[k]===v}">${l}</button>`;
   const draw=()=>{const i=W.i,n=4;let h='';
-    if(i===0)h=`<h2 id="wizT">Welcome to Nattermate</h2><p>Let’s set up the board. It takes about a minute, and you can change everything later.</p>
+    if(i===0)h=`<h2 id="wizT">Welcome to Nattermate</h2><p>Let’s set up the board in four quick steps. It takes about a minute, and you can change everything later.</p>
       <label class="f">Name of the person who will use it<input type="text" id="wName" autocomplete="off" placeholder="For example, Margaret" value="${esc(W.name)}"></label>`;
+    if(i===2)h=`<h2 id="wizT">Button and word size</h2><p>Pick what is comfortable. This is how the Home page will look.</p>
+      <p class="q">Buttons</p><div class="opts o4">${opt('size','s','Small')}${opt('size','m','Medium')}${opt('size','l','Large')}${opt('size','xl','Extra large')}</div>
+      <p class="q">Words</p><div class="opts o3">${opt('label','s','Small')}${opt('label','m','Medium')}${opt('label','l','Large')}</div>
+      <div class="wpv"><div class="wpvi">${S.pages[0].groups.slice(0,2).map(g=>`<div class="wpg"><span class="gpill c-${esc(g.color)}">${esc(g.name)}</span><div class="grid">${g.buttons.map(b=>tile(b,g)).join('')}</div></div>`).join('')}</div></div>`;
     if(i===1)h=`<h2 id="wizT">About ${esc(who())}</h2><p>This picks starter buttons to suit, such as the people and clothes. Everything can be changed.</p>
       <p class="q">Age</p><div class="opts">${opt('age','child','Child (under 12)')}${opt('age','teen','Teenager')}${opt('age','adult','Adult')}${opt('age','older','Older adult (65+)')}</div>
       <p class="q">Gender</p><div class="opts">${opt('gen','f','Girl or woman')}${opt('gen','m','Boy or man')}${opt('gen','n','Neither')}${opt('gen','x','Prefer not to say')}</div>
       ${first?'':`<label class="ck"><input type="checkbox" id="wRe" ${W.rebuild?'checked':''}> Also replace the starter buttons to match. This removes changes made to the board.</label>`}`;
-    if(i===2)h=`<h2 id="wizT">About me card</h2><p>${pron(W.gen)?`A card ${esc(who())} can tap to show and say who ${pron(W.gen).sub} is, for example to a new carer or in a shop.`:`A card to tap that tells people about ${esc(who())}, for example a new carer or someone in a shop.`}</p>
+    if(i===3)h=`<h2 id="wizT">About me card</h2><p>${pron(W.gen)?`A card ${esc(who())} can tap to show and say who ${pron(W.gen).sub} is, for example to a new carer or in a shop.`:`A card to tap that tells people about ${esc(who())}, for example a new carer or someone in a shop.`}</p>
       <label class="ck"><input type="checkbox" id="wAbOn" ${W.aboutOn?'checked':''}> Show an About me button</label>
       <label class="f">What it says<textarea id="wAb" rows="4">${esc(W.aEd?W.about:defAbout())}</textarea></label>`;
-    if(i===3)h=`<h2 id="wizT">App icon colour</h2><p>${NATIVE?'Pick a colour so Nattermate is easy to spot on the home screen.'+(ANDROID?' The app restarts once to change it.':' Your device will show a short message when it changes.'):'This colour is used when you add Nattermate to the Home Screen.'}</p>
+    if(i===4)h=`<h2 id="wizT">App icon colour</h2><p>${NATIVE?'Pick a colour so Nattermate is easy to spot on the home screen.'+(ANDROID?' The app restarts once to change it.':' Your device will show a short message when it changes.'):'This colour is used when you add Nattermate to the Home Screen.'}</p>
       <div class="sws">${Object.keys(ICON_COLS).map(c=>`<button type="button" class="swb" data-ic="${c}" aria-pressed="${W.icon===c}" aria-label="${c}">${logoSvg(0,ICON_COLS[c])}<span>${c}</span></button>`).join('')}</div>`;
-    if(i===4)h=`<h2 id="wizT">All set${W.name.trim()?', '+esc(W.name.trim()):''}</h2><p>Would you like a quick tour of the board? It takes under a minute.</p>`;
-    ov.innerHTML=`<div class="wc"><div class="wbody"><div class="wlogo">${logoSvg(i<4?i:9,ICON_COLS[W.icon])}</div>${i<4?`<div class="wst">Step ${i+1} of ${n}</div>`:''}${h}</div>
-      <div class="row">${i===0?`<button type="button" class="sb" data-w="later">Set up later</button>`:i<4?`<button type="button" class="sb" data-w="back">Back</button>`:`<button type="button" class="sb" data-w="skip">Skip the tour</button>`}<span class="sp"></span>
-      <button type="button" class="sb pri" data-w="next">${i<3?'Next':i===3?'Finish':'Take the tour'}</button></div></div>`;
+    if(i===5)h=`<h2 id="wizT">All set${W.name.trim()?', '+esc(W.name.trim()):''}</h2><p>Would you like a quick tour of the board? It takes under a minute.</p>`;
+    ov.innerHTML=`<div class="wc"><div class="wbody"><div class="wlogo">${logoSvg(i===0?0:i<5?i-1:9,ICON_COLS[W.icon])}</div>${i>0&&i<5?`<div class="wst">Step ${i} of ${n}</div>`:''}${h}</div>
+      <div class="row">${i===0?`<button type="button" class="sb" data-w="later">Set up later</button>`:i<5?`<button type="button" class="sb" data-w="back">Back</button>`:`<button type="button" class="sb" data-w="skip">Skip the tour</button>`}<span class="sp"></span>
+      <button type="button" class="sb pri" data-w="next">${i===0?'Start':i<4?'Next':i===4?'Finish':'Take the tour'}</button></div></div>`;
+    if(i===2)sizePrev()
     const f=ov.querySelector('input[type=text],textarea');if(f&&i===0)setTimeout(()=>f.focus(),50)};
+  /* the size preview copies the board's own width and button maths, scaled to fit the card */
+  const sizePrev=()=>{const pv=ov.querySelector('.wpv'),inn=ov.querySelector('.wpvi');if(!pv||!inn)return;const phone=innerWidth<641,bs=(phone?PHONE_SIZES:SIZES)[W.size]||116;
+    inn.style.setProperty('--bs',bs+'px');inn.style.setProperty('--ls',Math.round(Math.min(LABELS[W.label]||19,phone?Math.max(12,bs*.2):99))+'px');
+    const bw=Math.max(280,($('#main')||{}).clientWidth||600),k=Math.min(1,pv.clientWidth/bw);inn.style.width=bw+'px';inn.style.transform=`scale(${k})`;pv.style.height=Math.min(inn.scrollHeight*k,phone?300:260)+'px'};
   const grab=()=>{const q=s=>ov.querySelector(s);if(q('#wName'))W.name=q('#wName').value;if(q('#wRe'))W.rebuild=q('#wRe').checked;
     if(q('#wAb')){const v=q('#wAb').value;if(v!==defAbout()){W.about=v;W.aEd=true}else{W.about=v;W.aEd=false}W.aboutOn=q('#wAbOn').checked}};
-  const apply=()=>{const t=S.settings;t.userName=W.name.trim();t.ageGroup=W.age;t.gender=W.gen;t.aboutOn=W.aboutOn;t.aboutText=(W.aEd?W.about:defAbout()).trim();
+  const apply=()=>{const t=S.settings;t.size=W.size;t.label=W.label;t.userName=W.name.trim();t.ageGroup=W.age;t.gender=W.gen;t.aboutOn=W.aboutOn;t.aboutText=(W.aEd?W.about:defAbout()).trim();
     if(first||W.rebuild){const fr=tailor(starter(),W.age,W.gen);S.pages=fr.pages;S.pin=fr.pin;cur=S.pages[0].id}
     delete S.setupDue;save(null,true);render()};
   const finish=async wantTour=>{ov.remove();const changed=W.icon!==(S.settings.iconCol||'Teal');
@@ -573,7 +585,7 @@ function setupWizard(){const first=!!S.setupDue,st=S.settings;
     if(a==='later'){delete S.setupDue;save();ov.remove();sbArm();return}
     if(a==='back'){W.i--;draw();return}
     if(a==='skip'){finish(false);return}
-    if(a==='next'){if(W.i===3)apply();if(W.i===4){finish(true);return}W.i++;draw()}});
+    if(a==='next'){if(W.i===4)apply();if(W.i===5){finish(true);return}W.i++;draw()}});
   ov.addEventListener('input',e=>{if(e.target.id==='wName'){W.name=e.target.value}});
   draw()}
 function tour(){let i=0;const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="thl"></div><div class="tcard" role="dialog" aria-live="polite"><b></b><p></p><button class="sb tsw" data-t="sw" hidden></button><div class="row"><button class="sb" data-t="skip">Close</button><span class="sp"></span><button class="sb" data-t="back">Back</button><button class="sb pri" data-t="next">Next</button></div></div>';
@@ -581,7 +593,7 @@ function tour(){let i=0;const ov=document.createElement('div');ov.className='tou
   const show=()=>{const [sel,t,d,key]=TOUR[i],st=S.settings,bc=document.body.classList;
     /* show the top row or smart bar while its step is on screen, even if it is switched off */
     bc.toggle('noquick',st.topRow===false&&key!=='topRow');bc.toggle('nosmart',st.smartOn===false&&key!=='smartOn');if(key==='smartOn'){bc.remove('nosb');renderSmart()}
-    const sw=ov.querySelector('[data-t=sw]');sw.hidden=!key;if(key){const on=st[key]!==false;sw.textContent=(key==='topRow'?'Top row: ':'Smart bar: ')+(on?'On ✓':'Off');sw.classList.toggle('pri',on);sw.setAttribute('aria-pressed',on)}
+    const sw=ov.querySelector('[data-t=sw]');sw.hidden=!key;if(key){const on=st[key]!==false;sw.textContent=(key==='topRow'?'Favourites: ':'Smart bar: ')+(on?'On ✓':'Off');sw.classList.toggle('pri',on);sw.setAttribute('aria-pressed',on)}
     const el=document.querySelector(sel),hl=ov.querySelector('.thl'),c=ov.querySelector('.tcard');c.querySelector('b').textContent=`${i===0&&(S.settings.userName||'').trim()?S.settings.userName.trim()+'’s board':t} (${i+1} of ${TOUR.length})`;c.querySelector('p').textContent=sel==='#setBtn'?d.replace('Hold for a second to open. ',st.protect==='pin'?'Enter the PIN to open. ':st.lock?'Hold for a second to open. ':''):d;
     ov.querySelector('[data-t=back]').hidden=!i;ov.querySelector('[data-t=next]').textContent=i===TOUR.length-1?'Done':'Next';
     const r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;if(r){hl.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;hl.hidden=false}else hl.hidden=true;
@@ -627,7 +639,8 @@ function mkUtt(t,st,withVoice,log){
 /* ---------- native app bridge (Capacitor). Does nothing on the website. ---------- */
 let nVoices=null;
 /* the app's own voice list (Android/iOS); English voices only, with readable names */
-if(NATIVE&&CP.TextToSpeech)setTimeout(()=>CP.TextToSpeech.getSupportedVoices().then(r=>{nVoices=(r&&r.voices)||[]}).catch(()=>{}),1500);
+/* wake the speech engine at start, so the first tap isn't slow */
+if(NATIVE&&CP.TextToSpeech)setTimeout(()=>{const T=CP.TextToSpeech;T.getSupportedVoices().then(r=>{nVoices=(r&&r.voices)||[]}).catch(()=>{});T.speak({text:' ',volume:0,rate:1,category:'playback'}).catch(()=>{})},200);
 const ANDROID=NATIVE&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android';
 /* media volume from the app's own NmAudio plugin (Android); null if unknown */
 function nativeVolume(){try{if(!window.Capacitor.isPluginAvailable('NmAudio'))return Promise.resolve(null);return CP.NmAudio.getVolume().then(r=>r&&typeof r.volume==='number'?r.volume:null).catch(()=>null)}catch(e){return Promise.resolve(null)}}
@@ -637,9 +650,9 @@ function nativeVoiceList(){let dn=null;try{dn=new Intl.DisplayNames(['en-GB'],{t
   return(nVoices||[]).map(v=>({...v,lang:String(v.lang||'').replace('_','-')})).filter(v=>/^en/i.test(v.lang)).map(v=>{const id=v.voiceURI||v.name||'',m=/-x-([a-z]+)-(local|network)$/i.exec(id),ln=dn?dn.of(v.lang):v.lang,net=m?m[2]==='network':v.localService===false;
     return{voiceURI:id,lang:v.lang,net,name:(m?ln+' · voice '+m[1].toUpperCase():ln+' · '+id)+(net?' (needs internet)':'')}})}
 async function nativeSpeak(t,st){const T=CP.TextToSpeech;if(!T)return false;
-  try{if(!nVoices){try{nVoices=(await T.getSupportedVoices()).voices||[]}catch(e){nVoices=[]}}
-    const vi=st.voice?nVoices.findIndex(v=>(v.voiceURI||v.name)===st.voice):-1;
-    await T.stop().catch(()=>{});spokeAt=Date.now();
+  try{if(!nVoices&&st.voice){try{nVoices=(await T.getSupportedVoices()).voices||[]}catch(e){nVoices=[]}}
+    const vi=st.voice&&nVoices?nVoices.findIndex(v=>(v.voiceURI||v.name)===st.voice):-1;
+    spokeAt=Date.now();
     await T.speak({text:t,lang:(vi>-1&&nVoices[vi].lang)||'en-GB',rate:Math.min(1.5,Math.max(.5,st.rate||.9)),pitch:1,volume:1,category:'playback',...(vi>-1?{voice:vi}:{})});return true}
   catch(e){return false}}
 async function nativeSaveFile(name,text,share){const F=CP.Filesystem;if(!F)return false;
@@ -901,7 +914,7 @@ function renderBoard(){
 }
 function renderPin(){
   const about=S.settings.aboutOn&&(S.settings.aboutText||'').trim()?'<button class="tile c-purple" data-act="about"><span class="sym">🪪</span><span class="lab">About me</span></button>':'';
-  $('#pin').innerHTML='<p class="ph">Always on screen</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+about+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
+  $('#pin').innerHTML='<p class="ph">Favourites</p>'+S.pin.buttons.map(b=>tile(b,S.pin)).join('')+about+(editing?'<button class="tile add" data-act="addBtn" data-g="pin"><span class="sym">+</span>Add</button>':'');
   $('#pin').hidden=!S.pin.buttons.length&&!about&&!editing;
 }
 function fitLetters(){const bd=$('#board');if(!document.body.classList.contains('lp')||editing)return;const m=$('#main'),gs=[...bd.querySelectorAll('.grid')];if(!gs.length)return;
@@ -1080,7 +1093,7 @@ function editBtn(gid,bid){
     ${p.people&&gid!=='pin'?`<div style="margin-top:12px">${CTXH}</div>`:''}<button type="button" class="sb colb" id="f-colb"><i class="c-${esc(b.color||g.color)}"></i>Change colour</button><div id="f-cols" hidden>${swatches('bc',b.color,true)}</div></div>
     <div class="tp" data-panel="action" hidden><label class="f">When tapped<select id="f-act"><option value="speak" ${actVal==='speak'?'selected':''}>Speak it</option><option value="show" ${actVal==='show'?'selected':''}>Show a message full screen and speak it</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="p:${esc(x.id)}" ${actVal==='p:'+x.id?'selected':''}>Open page: ${esc(x.name)}</option>`).join('')}</select></label>
     <label class="f" id="f-linkL"><span>Then open a page <button type="button" class="inf" data-info="link" aria-label="More about opening a page">ⓘ</button></span><select id="f-link"><option value="">No, stay here</option>${S.pages.filter(x=>x.id!==p.id).map(x=>`<option value="${esc(x.id)}" ${b.link===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-    <label class="f">Where it goes<select id="f-grp">${fg.map(([x,pg])=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${x.id==='pin'?'Top row (always on screen)':esc(pg.name+': '+x.name)}</option>`).join('')}</select></label>
+    <label class="f">Where it goes<select id="f-grp">${fg.map(([x,pg])=>`<option value="${esc(x.id)}" ${x.id===gid?'selected':''}>${x.id==='pin'?'Favourites (on every page)':esc(pg.name+': '+x.name)}</option>`).join('')}</select></label>
     ${isNew?'':'<div class="row"><button type="button" class="sb" data-d="l">◀ Earlier</button><button type="button" class="sb" data-d="r">Later ▶</button></div><button type="button" class="sb dan" data-d="del">Remove this button</button>'}</div>
     <div class="tp" data-panel="sound" hidden><label class="f"${p.people&&gid!=='pin'?' style="display:none"':''}><span id="f-sayL"></span><textarea id="f-say" rows="2" placeholder="Leave blank to say the word on the button"></textarea></label>
     <fieldset><legend>Recorded voice <button type="button" class="inf" data-info="rec" aria-label="More about recorded voices">ⓘ</button></legend>
@@ -1194,7 +1207,7 @@ function resetPage(){
 function removeBtn(gid,bid){
   const p=page(),g=grp(gid),b=g&&g.buttons.find(x=>x.id===bid);if(!b)return;
   openDlg('Remove this button?',`<div class="qhead"><div class="pv c-${esc(b.color||g.color)}">${safeImg(b.img)?`<img src="${safeImg(b.img)}" alt="">`:esc(b.sym||'?')}</div><b>${esc(b.label||b.sym)}</b></div>
-    <p style="margin:0">It will be taken off ${gid==='pin'?'the top row':'this page'}, but not deleted. You can put it back from <b>Add button</b>, with its photo and recording.</p>`,
+    <p style="margin:0">It will be taken off ${gid==='pin'?'favourites':'this page'}, but not deleted. You can put it back from <b>Add button</b>, with its photo and recording.</p>`,
    `<button class="sb" data-d="cancel">Keep it</button><span class="sp"></span><button class="sb pri" data-d="yes">Remove</button>`,
    {yes(){snapshot();const i=g.buttons.indexOf(b);g.buttons.splice(i,1);S.removed=[{b,gid:g.id,pid:p.id,at:Date.now()}].concat(S.removed||[]).slice(0,80);
      save(p.id);closeDlg();render();toast('Removed '+(b.label||b.sym),restoreSnap)}});
@@ -1208,7 +1221,7 @@ function addPicker(gid){
   const gone=new Set(removed.map(r=>norm(r.b.label)));
   const sug=[...new Set(keys)].filter(k=>SN[k]&&!on.has(k)&&!on.has(norm(SN[k].l))&&!gone.has(k)).slice(0,14);
   const chip=(d,attr,sym,img,l)=>`<button class="sc" data-d="${d}" ${attr}><span class="e">${safeImg(img)?`<img src="${safeImg(img)}" alt="">`:esc(sym||'?')}</span>${esc(l)}</button>`;
-  openDlg('Add to '+(gid==='pin'?'the top row':g.name),`<div class="pk" style="display:grid;gap:12px">
+  openDlg('Add to '+(gid==='pin'?'favourites':g.name),`<div class="pk" style="display:grid;gap:12px">
     ${p.people&&gid!=='pin'?'<button class="sb" data-d="person" style="min-height:56px">+ Add a person</button>':''}
     <button class="sb pri" data-d="new" style="min-height:56px">+ New button</button>
     ${removed.length?`<h4>Put back</h4><div class="sgs">${removed.map(r=>chip('back',`data-i="${r.i}"`,r.b.sym,r.b.img,r.b.label||r.b.sym)).join('')}</div>`:''}
@@ -1246,7 +1259,7 @@ function settingsDlg(tab){
     <fieldset><legend>Word size</legend>${radio('lz',[['s','Small'],['m','Medium'],['l','Large']],s.label)}</fieldset>
     <fieldset><legend>Side column (pages, Edit, Settings)</legend>${radio('sd',[['l','On the left'],['r','On the right']],s.sideLeft?'l':'r')}</fieldset>
     <fieldset><legend>Back to ${esc(S.pages[0].name)} after speaking <button type="button" class="inf" data-info="home" aria-label="More about going back">ⓘ</button></legend>${radio('hb',[['pause','After a pause'],['now','Straight away'],['off','Never']],s.homeBack||'pause')}<label class="ck"><input type="checkbox" id="s-idle" ${s.idleHome!==false?'checked':''}> Also go back when it hasn't been used for 5 minutes</label></fieldset>
-    <label class="ck"><input type="checkbox" id="s-top" ${s.topRow!==false?'checked':''}> Show the top row (Yes, No, Not sure, Repeat, Help)</label>
+    <label class="ck"><input type="checkbox" id="s-top" ${s.topRow!==false?'checked':''}> Show favourites at the top of every page</label>
     <label class="ck"><input type="checkbox" id="s-swipe" ${s.swipePages?'checked':''}> Swipe left or right on the board to change page</label>
     <label class="ck"><input type="checkbox" id="s-hc" ${s.hc?'checked':''}> High contrast buttons (white with a thick black edge)</label><fieldset><legend>App icon colour</legend><div class="icsw">${Object.keys(ICON_COLS).map(c=>`<button type="button" class="swb" data-d="icon" data-ic="${c}" aria-pressed="${(s.iconCol||'Teal')===c}" aria-label="${c}">${logoSvg(0,ICON_COLS[c])}<span>${c}</span></button>`).join('')}</div><p class="note" style="margin:6px 0 0">${NATIVE?(ANDROID?'The app restarts once to change the icon.':'Your device shows a short message when the icon changes.'):'Used when you add Nattermate to the Home Screen.'}</p></fieldset></div>
     <div class="tp" data-panel="speech" hidden><fieldset><legend>Tapping</legend>
@@ -1263,7 +1276,7 @@ function settingsDlg(tab){
      <div class="row"><button class="sb" data-d="test">Test voice</button></div><p class="note" id="s-diag" style="margin:0"></p></fieldset>
     <label class="ck"><input type="checkbox" id="s-rec" ${s.useRec!==false?'checked':''}> Play recorded voices on buttons that have one</label>
     <fieldset><legend>About me card</legend>
-     <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in the top row</label>
+     <label class="ck"><input type="checkbox" id="s-about" ${s.aboutOn?'checked':''}> Show an About me button in favourites</label>
      <p class="note" style="margin:0">Useful for anyone who goes out alone: one tap shows this message full screen and reads it aloud.</p>
      <label class="f" id="s-aboutw">Message<textarea id="s-abouttext" rows="3"></textarea></label></fieldset></div>
     <div class="tp" data-panel="smart" hidden><fieldset><legend>Smart bar <button type="button" class="inf" data-info="smart" aria-label="More about the smart bar">ⓘ</button></legend>
